@@ -1,0 +1,60 @@
+id: "deploy-fdsoft-lab-138"
+created: "2026-11-27"
+graph:
+  product: baseplatform
+  domain: ops
+  family: ingest
+  goal: ops-deploy-fdsoft-lab-138
+  status: active
+environment: local
+stopOnError: true
+secretsRef: secrets.local.yaml
+sockets:
+  start: fdsoft-lab-138-sources-ready
+  end: fdsoft-lab-138-services-running
+cook: new-object
+
+target:
+  imageTag: lab
+  ssoPort: 8500
+  basePlatformPort: 8501
+  publicApiPort: 8551
+  sharedNetwork: urbanmanagement_default
+  services:
+    - sso
+    - baseplatform
+    - publicapi
+
+prerequisites:
+  - .NET 6.0+ SDK, tar.exe, and OpenSSH client on this machine
+  - repos/FdSoft.SSO, repos/FdSoft.BasePlatform, repos/FdSoft.BasePlatform.PublicApi, repos/FdSoft.Common, repos/FdSoft.ThirdPlatformAPI ready
+  - secrets.local.yaml with host, user, remoteWork, remoteComposeDir, urbanComposeDir
+  - 138 has urbanmanagement_default network, mssql with FD_Base & Fd_Logs, and redis
+
+expect:
+  - id: reachable
+    level: P0
+    description: Local bundle created or SSH reachable
+  - id: remote-built
+    level: P1
+    description: Remote BUILD_DONE and compose containers running
+  - id: endpoints-ok
+    level: P2
+    description: SSO 8500, BasePlatform 8501, and PublicApi 8551 respond as expected
+  - id: user-ack
+    level: P3
+    description: User-only
+
+adapters:
+  ssh:
+    mode: script-invoke
+    script: ../../../_shared/ops/ssh/Invoke-SshRemote.ps1
+    experimental: true
+  scp:
+    mode: script-invoke
+    script: ../../../_shared/ops/ssh/Copy-ScpToRemote.ps1
+    experimental: true
+  cook:
+    mode: script-invoke
+    script: scripts/Invoke-DeployFdSoftLab138.ps1
+    experimental: true

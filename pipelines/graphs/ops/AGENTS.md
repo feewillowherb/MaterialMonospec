@@ -15,6 +15,7 @@
 | `deploy-urban-acceptance` | ingest | `ops-deploy-urban-acceptance`（**正式发版 191**；含 Recycle；`expect/after-deploy.*`；gateway **5233** / Recycle **5234**；`deploy` 需 `-Apply` + `adminSsoBaseUrl`） |
 | `deploy-urban-lab-138` | ingest | `ops-deploy-urban-lab-138`（实验口 138；`publish` 只在本机打包；`deploy` 需 `-Apply`；不替换宿主机 compose / `.env`；`verify` 只读 5333 与 5334） |
 | `deploy-recycle-web-lab-138` | ingest | `ops-deploy-recycle-web-lab-138`（实验口 138，**只发 Recycle Web**；其余七个服务不动；`deploy` 需 `-Apply`；带新 EF migration 时加 `-WithMigrator`；`verify` 只读 5334） |
+| `deploy-fdsoft-lab-138` | ingest | `ops-deploy-fdsoft-lab-138`（实验口 138，部署 `FdSoft.SSO` 8500、`FdSoft.BasePlatform` 8501、`FdSoft.BasePlatform.PublicApi` 8551 与 `rabbitmq`，复用 138 `mssql`/`redis`；`deploy` 需 `-Apply`；`verify` 只读 8500/8501/8551） |
 | `cutover-safety-drill` | probe | `ops-cutover-safety-drill`（回滚导出 MSSQL → SQLite；生产库只读） |
 | `e2e-urban-phase2` | probe | `ops-e2e-urban-phase2`（合成客户端经 `5333` 跑客户端契约与 backplane；写入探针数据并清理） |
 | `urban-cutover` | ingest | `ops-urban-cutover`（**2026-11-04 正式口已切入**；`check` 只读；`cutover` 需 `-Apply` 仅复盘/补做；日常发版用 `deploy-urban-acceptance`） |

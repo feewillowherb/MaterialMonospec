@@ -1,0 +1,73 @@
+name: fdsoft-lab
+
+services:
+  fdsoft-rabbitmq:
+    image: ${FDSOFT_RABBITMQ_IMAGE:-rabbitmq:3-alpine}
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${FDSOFT_RABBITMQ_USER:-fdsoft}
+      RABBITMQ_DEFAULT_PASS: ${FDSOFT_RABBITMQ_PASS:-fdsoft123456}
+      RABBITMQ_DEFAULT_VHOST: IotReceiverVir
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - urbanmanagement_default
+
+  fdsoft-sso:
+    image: fdsoft-sso:${FDSOFT_TAG:-lab}
+    restart: unless-stopped
+    ports:
+      - "${FDSOFT_SSO_PORT:-8500}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      TZ: Asia/Shanghai
+    volumes:
+      - ./config/sso.appsettings.Production.json:/app/appsettings.Production.json:ro
+      - fdsoft-sso-dataprotection:/app/DataProtection
+    networks:
+      - urbanmanagement_default
+
+  fdsoft-baseplatform:
+    image: fdsoft-baseplatform:${FDSOFT_TAG:-lab}
+    restart: unless-stopped
+    ports:
+      - "${FDSOFT_BP_PORT:-8501}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      TZ: Asia/Shanghai
+    depends_on:
+      fdsoft-rabbitmq:
+        condition: service_healthy
+    volumes:
+      - ./config/baseplatform.appsettings.Production.json:/app/appsettings.Production.json:ro
+      - fdsoft-bp-dataprotection:/app/DataProtection
+    networks:
+      - urbanmanagement_default
+
+  fdsoft-publicapi:
+    image: fdsoft-publicapi:${FDSOFT_TAG:-lab}
+    restart: unless-stopped
+    ports:
+      - "${FDSOFT_PUBLICAPI_PORT:-8551}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      TZ: Asia/Shanghai
+    volumes:
+      - ./config/publicapi.appsettings.Production.json:/app/appsettings.Production.json:ro
+    networks:
+      - urbanmanagement_default
+
+volumes:
+  fdsoft-sso-dataprotection: {}
+  fdsoft-bp-dataprotection: {}
+
+networks:
+  urbanmanagement_default:
+    external: true

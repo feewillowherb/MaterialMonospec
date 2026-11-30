@@ -65,7 +65,7 @@ All 4 MaterialClient desktop hosts SHALL keep `appsettings.json` empty (`{}`) an
 #### Scenario: SQLite database connection string resolves against active data root
 
 - **WHEN** any of the 4 MaterialClient hosts initializes its EF Core SQLite DbContexts
-- **THEN** the SQLite connection string SHALL resolve to `MaterialClient.db` inside `PathManager.DataRoot` (`<InstallRoot>\data` under Velopack, or `AppContext.BaseDirectory` otherwise) without requiring `ConnectionStrings:Default` in `appsettings.json`
+- **THEN** the SQLite connection string SHALL resolve to `MaterialClient.db` inside `PathManager.DataRoot` (`<InstallDrive>\ProgramData\<AppFolderName>` under Velopack, e.g. `D:\ProgramData\MaterialClient.Urban`, or `AppContext.BaseDirectory` otherwise) without requiring `ConnectionStrings:Default` in `appsettings.json`
 
 #### Scenario: AliyunOss and Encryption:AesKey remain excluded and unchanged
 
@@ -100,13 +100,13 @@ All 4 MaterialClient desktop hosts SHALL keep `appsettings.json` empty (`{}`) an
 
 ### Requirement: Velopack-Aware Runtime Data Root Isolation
 
-`PathManager` SHALL automatically resolve the default runtime data root (`PathManager.DataRoot`) to `<InstallRoot>\data` when running inside a Velopack layout (executable directory named `current` with `Update.exe` in its parent directory), and to `AppContext.BaseDirectory` otherwise; all runtime data, logs, local image cleanup, camera test captures, ticket exports, and optional `appsettings*.json` overrides SHALL resolve against `PathManager.DataRoot`.
+`PathManager` SHALL automatically resolve the default runtime data root (`PathManager.DataRoot`) to `<InstallDrive>\ProgramData\<AppFolderName>` (derived from the install root's drive via `Path.GetPathRoot`, e.g. `D:\ProgramData\MaterialClient.Urban` when installed on `D:\` or `C:\ProgramData\MaterialClient.Urban` when installed on `C:\`) when running inside a Velopack layout (executable directory named `current` with `Update.exe` in its parent directory), and to `AppContext.BaseDirectory` otherwise; all runtime data, logs, local image cleanup, camera test captures, ticket exports, and optional `appsettings*.json` overrides SHALL resolve against `PathManager.DataRoot` so that both OTA updates and full Velopack uninstalls preserve runtime data on the installation drive without automatic legacy migration.
 
-#### Scenario: Velopack installation layout resolves data root to sibling data directory
+#### Scenario: Velopack installation layout resolves data root to install-drive ProgramData directory
 
 - **WHEN** the executable directory is `<InstallRoot>\current` and `<InstallRoot>\Update.exe` exists
-- **THEN** `PathManager.ResolveDefaultDataRoot` SHALL ensure `<InstallRoot>\data` exists and return `<InstallRoot>\data`
-- **AND** SQLite database, logs, local image cleanup, and optional `appsettings*.json` overrides SHALL resolve under `<InstallRoot>\data` rather than `current`
+- **THEN** `PathManager.ResolveDefaultDataRoot` SHALL derive `<InstallDrive>\ProgramData\<AppFolderName>` from `<InstallRoot>`'s drive root, ensure it exists, and return `<InstallDrive>\ProgramData\<AppFolderName>` (outside `<InstallRoot>`)
+- **AND** SQLite database, logs, local image cleanup, and optional `appsettings*.json` overrides SHALL resolve under `<InstallDrive>\ProgramData\<AppFolderName>` rather than `<InstallRoot>\current` or `<InstallRoot>\data`
 
 #### Scenario: Non-Velopack layout keeps executable directory as data root
 
