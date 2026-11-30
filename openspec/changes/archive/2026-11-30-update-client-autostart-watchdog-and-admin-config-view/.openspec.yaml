@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-30
+effort:
+  tier: M
+  tokens_estimate: "20万-40万"
+  notes: "跨 MaterialClient（4宿主统一计划任务自启+拉起+卸载清理+脱敏配置快照）与 UrbanManagement（心跳扩展+Redis缓存+Admin Vue只读配置面板）"
