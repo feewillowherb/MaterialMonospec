@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="724" viewBox="0 0 1120 724" role="img" aria-labelledby="title desc">
+  <title id="title">Urban 与 Recycle 默认称重页的版本号位置</title>
+  <desc id="desc">推荐在两款客户端标题栏右侧、最小化按钮左边显示当前版本。下方对比将版本放进设备状态栏的效果。</desc>
+  <style>
+    text { font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #172440; }
+    .heading { font-size: 32px; font-weight: 700; }
+    .section { font-size: 18px; font-weight: 700; }
+    .muted { fill: #4d5d78; font-size: 14px; }
+    .title { fill: #fff; font-size: 14px; font-weight: 600; }
+    .en { fill: #d3e1ff; font-family: Arial, sans-serif; font-size: 8px; letter-spacing: .3px; }
+    .menu { fill: #fff; font-size: 12px; }
+    .version { fill: #e5edff; font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; }
+    .windowIcon { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; }
+    .weight { fill: #fff; font-family: "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 37px; }
+    .unit { fill: #dce8ff; font-size: 14px; }
+    .body { font-size: 14px; font-weight: 600; }
+    .small { fill: #536580; font-size: 12px; }
+    .number { font-family: "Segoe UI", Arial, sans-serif; }
+  </style>
+  <defs>
+    <linearGradient id="weighing" x2="1" y2="0">
+      <stop stop-color="#4169e1"/><stop offset="1" stop-color="#4a85f9"/>
+    </linearGradient>
+    <clipPath id="windowClip"><rect width="1024" height="194" rx="10"/></clipPath>
+    <g id="windowBody">
+      <rect width="1024" height="194" fill="#f4f6fa"/>
+      <rect width="1024" height="46" fill="#4169e1"/>
+      <rect y="46" width="1024" height="88" fill="url(#weighing)"/>
+      <rect x="39" y="68" width="150" height="44" rx="8" fill="#5d80e9"/>
+      <text x="114" y="96" class="title" text-anchor="middle">粤 A·7H521</text>
+      <text x="512" y="104" class="weight" text-anchor="middle">0.00</text>
+      <text x="565" y="103" class="unit">t</text>
+      <rect x="853" y="68" width="130" height="44" rx="8" fill="#5d89ee"/>
+      <text x="918" y="96" class="title" text-anchor="middle">等待上磅</text>
+      <rect x="14" y="146" width="226" height="47" rx="6" fill="#fff" stroke="#e2e8f3"/>
+      <rect x="251" y="146" width="528" height="47" rx="6" fill="#fff" stroke="#e2e8f3"/>
+      <rect x="790" y="146" width="220" height="47" rx="6" fill="#fff" stroke="#e2e8f3"/>
+      <text x="27" y="175" class="body">称重记录</text>
+      <text x="264" y="175" class="body">称重详情</text>
+      <text x="804" y="175" class="body">抓拍照片</text>
+      <rect x="452" y="9" width="73" height="28" rx="4" fill="#5279e9"/>
+      <rect x="531" y="9" width="73" height="28" rx="4" fill="#5279e9"/>
+      <text x="489" y="27" class="menu" text-anchor="middle">项目信息</text>
+      <text x="568" y="27" class="menu" text-anchor="middle">系统设置</text>
+      <path d="M960 23h11M993 18l10 10m0-10-10 10" class="windowIcon"/>
+      <rect x="848" y="8" width="94" height="30" rx="5" fill="none" stroke="#b9d2ff" stroke-dasharray="4 3"/>
+    </g>
+    <g id="logo">
+      <rect x="16" y="8" width="30" height="30" rx="4" fill="#f2f6ff"/>
+      <text x="31" y="29" text-anchor="middle" font-size="15" font-weight="700" style="fill:#4169e1">凡</text>
+    </g>
+  </defs>
+
+  <rect width="1120" height="724" fill="#eff3fa"/>
+  <text x="48" y="53" class="heading">客户端版本号放在哪里？</text>
+  <text x="48" y="80" class="muted">推荐放在标题栏右侧、最小化按钮左边。虚线框仅标注位置，版本号为示例。</text>
+
+  <text x="48" y="116" class="section">Urban</text>
+  <g transform="translate(48 129)">
+    <g clip-path="url(#windowClip)">
+      <use href="#windowBody"/>
+      <use href="#logo"/>
+      <text x="55" y="28" class="title">凡东城管地磅系统</text>
+      <text x="177" y="28" class="en">FINDONG MATERIAL SYSTEM</text>
+      <text x="930" y="28" class="version" text-anchor="end">v1.8.3</text>
+    </g>
+    <rect width="1024" height="194" rx="10" fill="none" stroke="#c6d3e9"/>
+  </g>
+
+  <text x="48" y="360" class="section">Recycle</text>
+  <g transform="translate(48 373)">
+    <g clip-path="url(#windowClip)">
+      <use href="#windowBody"/>
+      <use href="#logo"/>
+      <text x="55" y="28" class="title">资源化利用厂称重系统</text>
+      <text x="205" y="28" class="en">FINDONG RECYCLE SYSTEM</text>
+      <text x="930" y="28" class="version" text-anchor="end">v1.4.2</text>
+    </g>
+    <rect width="1024" height="194" rx="10" fill="none" stroke="#c6d3e9"/>
+  </g>
+
+  <text x="48" y="607" class="section">备选 · 设备状态栏右侧</text>
+  <rect x="48" y="621" width="1024" height="44" rx="8" fill="#fff" stroke="#c6d3e9"/>
+  <circle cx="67" cy="643" r="4" fill="#168358"/>
+  <text x="79" y="648" class="small">地磅设备　在线</text>
+  <text x="1053" y="648" class="small number" text-anchor="end">v1.8.3</text>
+  <text x="48" y="690" class="muted">没有可显示的设备时，状态栏会收起，版本号也会随之隐藏。</text>
+</svg>
