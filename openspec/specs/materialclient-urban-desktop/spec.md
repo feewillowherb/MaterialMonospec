@@ -4,7 +4,6 @@
 
 定义 MaterialClient Urban 桌面应用的功能需求，包括单窗口称重主界面、静态授权检查、以及与 MaterialClient 主应用的架构差异。
 ## Requirements
-
 ### Requirement: Urban 应用启动进入唯一主界面
 
 MaterialClient.Urban 应用启动时，在 startup authorization 有效时 MUST 直接显示称重主界面（UrbanAttendedWeighingWindow）。MUST NOT 显示登录窗口或授权码输入窗口。当 startup authorization 无效时，MUST NOT 显示称重主界面，SHALL 显示未授权提示对话框后退出。启动完成后 SHALL 通过 ABP 容器初始化称重管线服务（仅授权成功路径）。
@@ -98,7 +97,7 @@ MaterialClient.Urban 主界面 MUST 采用四行三列布局。设备状态栏�
   - Col 0 (280px): 称重记录列表 + 筛选 + 分页
   - Col 1 (*): 主内容区
   - Col 2 (360px): 照片显示区
-- **AND** SHALL 显示 MaterialClient.UI DeviceStatusBar 控件（Row 3, Auto height）
+- **AND** 存在可显示的设备时 SHALL 显示 MaterialClient.UI DeviceStatusBar 控件（Row 3, Auto height），设备列表为空时 SHALL 收起该行
 
 #### Scenario: 重量区显示真实称重数据
 - **WHEN** 称重管线正在运行
@@ -150,15 +149,9 @@ MaterialClient.Urban 右侧照片区 MUST 显示两张照片：车牌识别抓�
 MaterialClient.Urban 设备状态栏 MUST 使用 MaterialClient.UI 的 DeviceStatusBar 共享控件实时显示设备在线状态，MUST NOT 使用内联状态栏实现。设备集合 MUST 与主应用完全一致。
 
 #### Scenario: 设备状态显示
-- **WHEN** 主界面加载完成
+- **WHEN** 主界面加载完成且存在可显示的设备
 - **THEN** SHALL 使用 `<ui:DeviceStatusBar>` 控件显示设备状态
-- **AND** SHALL 绑定到共享 DeviceStatusBarViewModel
-- **AND** SHALL 显示地磅设备状态（● 在线/离线）
-- **AND** SHALL 显示所有摄像头状态（● 在线/离线）
-- **AND** SHALL 显示 USB 摄像头状态（● 在线/离线）
-- **AND** SHALL 显示打印机状态（● 在线/离线）
-- **AND** SHALL 显示音频设备状态（● 在线/离线）
-- **AND** SHALL 显示车牌识别设备状态（● 在线/离线）
+- **AND** SHALL 按 `device-status-bar` 的配置规则显示地磅和已配置的可选设备（● 在线/离线）
 
 #### Scenario: 设备状态更新
 - **WHEN** 设备状态发生变化

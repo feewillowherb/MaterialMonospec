@@ -76,52 +76,33 @@ MaterialClient.UI MUST provide a `DeviceStatusBarViewModel` that manages the col
 
 ### Requirement: DeviceStatusBar configuration per app
 
-Each consuming app MUST use the shared dynamic device catalog. The status bar MUST default to core weighing devices only; optional peripherals MUST appear only when enabled in settings.
+Each consuming app MUST derive its visible device indicators from the current device configuration. The weighing window MUST collapse the entire device status bar when the visible set is empty.
 
-#### Scenario: Default visible device set
+#### Scenario: No configured devices
 
-- **WHEN** MaterialClient main app or MaterialClient.Urban initializes DeviceStatusBarViewModel
-- **AND** document camera, printer, and sound device are all disabled in settings
-- **THEN** the status bar SHALL show indicators only for: truck scale (地磅), Hikvision weighing camera(s) (摄像头), and license plate recognition (车牌识别)
-- **AND** SHALL NOT show document camera, printer, or sound device indicators
+- **WHEN** settings are loading or no device has the configuration required to display its status
+- **THEN** the weighing window MUST hide the device status bar without reserving layout space.
 
-#### Scenario: Document camera visible when enabled
+#### Scenario: Partial device configuration
 
-- **WHEN** `DocumentCameraEnabled` is true
-- **THEN** the status bar SHALL include a document camera (高拍仪 / USB camera) indicator
-- **AND** SHALL reflect its online/offline state
+- **WHEN** only some devices have valid configuration and are enabled where applicable
+- **THEN** the status bar MUST show only those devices.
+- **AND** the included devices MUST keep their online/offline indicators.
 
-#### Scenario: Document camera hidden when disabled
+#### Scenario: Required scale is configured
 
-- **WHEN** `DocumentCameraEnabled` is false
-- **THEN** the status bar MUST NOT display a document camera indicator
-- **AND** MUST NOT reserve layout space for it
+- **WHEN** the required scale configuration is saved and valid
+- **THEN** the status bar MUST show its current online/offline state, even when no optional devices are configured.
 
-#### Scenario: Printer visible when enabled
+#### Scenario: Scale has only fallback defaults
 
-- **WHEN** printer is enabled in settings (`IsPrinterEnabled` or equivalent is true)
-- **THEN** the status bar SHALL include a printer indicator
+- **WHEN** the scale settings have not been saved and the system supplies built-in defaults
+- **THEN** the status bar MUST omit the scale indicator.
 
-#### Scenario: Printer hidden when disabled
+#### Scenario: Settings change
 
-- **WHEN** printer is not enabled in settings
-- **THEN** the status bar MUST NOT display a printer indicator
-
-#### Scenario: Sound device visible when enabled
-
-- **WHEN** `SoundDeviceEnabled` is true
-- **THEN** the status bar SHALL include a sound device indicator
-
-#### Scenario: Sound device hidden when disabled
-
-- **WHEN** `SoundDeviceEnabled` is false
-- **THEN** the status bar MUST NOT display a sound device indicator
-
-#### Scenario: Urban uses same catalog rules
-
-- **WHEN** MaterialClient.Urban initializes DeviceStatusBarViewModel
-- **THEN** it SHALL use the same dynamic catalog rules as the main app
-- **AND** with default urban settings (optional devices off) SHALL match the three-device default set
+- **WHEN** settings are saved with a different set of configured or enabled devices
+- **THEN** the device status bar MUST refresh the visible set.
 
 ### Requirement: Centralized device status catalog
 MaterialClient.UI MUST provide a single implementation that builds and updates the DeviceStatusBar item collection for all consuming apps.
@@ -135,4 +116,3 @@ MaterialClient.UI MUST provide a single implementation that builds and updates t
 - **WHEN** a device connects or disconnects on an Urban deployment with full peripherals
 - **THEN** the corresponding indicator SHALL update within 1 second
 - **AND** online/offline colors SHALL match the main app (green online, red offline)
-

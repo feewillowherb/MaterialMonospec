@@ -3,7 +3,6 @@
 ## Purpose
 
 定义 MaterialClient.UI 中 WeighingWindowBase 共享 UserControl 的布局结构、依赖属性和交互行为，为 AttendedWeighingWindow 和 UrbanAttendedWeighingWindow 提供统一的窗口基础控件。
-
 ## Requirements
 ### Requirement: WeighingWindowBase UserControl layout structure
 MaterialClient.UI SHALL provide a `WeighingWindowBase` UserControl with a 4-row Grid layout: header bar (Row 0), weight area content slot (Row 1), main content slot (Row 2), and device status bar (Row 3).
@@ -14,6 +13,7 @@ MaterialClient.UI SHALL provide a `WeighingWindowBase` UserControl with a 4-row 
 - **AND** Row 1 SHALL contain a ContentPresenter bound to the `WeightAreaContent` dependency property
 - **AND** Row 2 SHALL contain a ContentPresenter bound to the `MainContent` dependency property
 - **AND** Row 3 SHALL contain a `DeviceStatusBar` bound to the `DeviceStatuses` and `CameraStatusDetails` dependency properties
+- **AND** Row 3 SHALL consume no layout space when no device status indicators are available
 
 #### Scenario: Header bar three-column layout
 - **WHEN** the header bar (Row 0) is rendered
