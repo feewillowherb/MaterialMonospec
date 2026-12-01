@@ -44,12 +44,13 @@ The Urban (`5001`) and Recycle (`5020`) project management pages SHALL label the
 - **AND** the actions column SHALL NOT render a `设备` button
 - **AND** `项目地址` SHALL use a compact default width with full-text tooltip on hover
 
-#### Scenario: Expandable IPC LPR status shows site and station
-- **WHEN** the operator expands a project's IPC sub-table and an IPC has structured LPR items with `urbanSiteType` and/or `siteType`
-- **THEN** the `抓拍机状态` detail text SHALL display Chinese labels for 场地 (`urbanSiteType`) and 站点 (`siteType`) alongside each LPR name and online/offline status
-- **AND** the aggregated `抓拍机` column tooltip SHALL include the same 场地/站点 labels when present
-- **WHEN** an LPR item omits those fields (legacy client)
-- **THEN** the UI SHALL still render name and status without error
+#### Scenario: Expandable IPC LPR status shows site and station from config snapshot
+- **WHEN** the operator expands a project's IPC sub-table and the server has a ClientConfigSnapshot for that IPC with `lprDevices`
+- **THEN** each 抓拍机明细's 场地 (`urbanSiteType`) and 站点 (`siteType`) SHALL come from the same `lprDevices` entries used by Admin「查看配置」
+- **AND** the aggregated `抓拍机` column tooltip SHALL include those labels when present
+- **WHEN** no config snapshot is available for the IPC
+- **THEN** the UI MAY omit 场地/站点 and SHALL still render online/offline from health data without error
+- **AND** 场地/站点 SHALL NOT be required to come from DeviceHealth `AdditionalData`
 
 ### Requirement: Authenticated Admin BFF endpoints for session, project status summary, logs, and OTA
 `UrbanManagement.Admin` SHALL expose authenticated BFF endpoints under `/api/session`, `/api/admin/projects/status-summary`, `/api/admin/client-logs/**`, and `/api/admin/client-ota/**` protected by `UrbanAdmin.Session` cookie authentication.
