@@ -19,6 +19,11 @@ TBD - created by archiving change enhance-device-health-and-camera-polling. Upda
 - **WHEN** 客户端未配置任何 `EnableGateIo` 设备
 - **THEN** 系统 SHALL 不上报 `GateIo` 离线告警，避免无道闸站点产生误报
 
+#### Scenario: LPR 健康明细携带站点与场地
+- **WHEN** 客户端巡检车牌识别设备并生成结构化 `AdditionalData`
+- **THEN** 每路 LPR item SHALL 包含 `siteType`（`LprSiteType` 名称，如 `Scale`）与 `urbanSiteType`（`UrbanSiteType` 名称，如 `Construction`）
+- **AND** 上述字段 SHALL 来自对应 `LicensePlateRecognitionConfig`，不得省略已配置值
+
 ### Requirement: 服务端支持 GateIo 与结构化明细解析
 
 服务端与 Admin SHALL 接受 `GateIo` 设备类型与 `Degraded` 状态，并解析展示多路外设明细与异常筛选视图。

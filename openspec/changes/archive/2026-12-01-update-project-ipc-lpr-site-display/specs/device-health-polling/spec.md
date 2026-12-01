@@ -1,0 +1,22 @@
+## MODIFIED Requirements
+
+### Requirement: 摄像头、LPR 与道闸 IO 定时健康巡检
+
+客户端 SHALL 定期巡检已配置的摄像头、车牌识别设备与道闸 IO 状态，并发布结构化健康快照。
+
+#### Scenario: 摄像头定时巡检与多路明细聚合
+- **WHEN** 定时巡检周期到达且客户端配置了多路摄像头
+- **THEN** 系统 SHALL 逐路调用 `IHikvisionService.IsOnline` 探测连通性
+- **AND** 若全部在线则聚合状态为 `Online`，部分在线为 `Degraded`，全部离线为 `Offline`
+- **AND** 系统 SHALL 在 `AdditionalData` 中以结构化 JSON 携带 `onlineCount`、`totalCount` 与每路 `name`、`endpoint`、`isOnline`、`detail`
+
+#### Scenario: 道闸 IO 纳入统一设备健康上报
+- **WHEN** 客户端存在启用 `EnableGateIo` 的车牌识别配置
+- **THEN** 系统 SHALL 结合 `IGateIoControlService.GetHealthSnapshot()` 与关联 LPR 在线状态生成 `DeviceType = "GateIo"` 的健康快照并上报
+- **WHEN** 客户端未配置任何 `EnableGateIo` 设备
+- **THEN** 系统 SHALL 不上报 `GateIo` 离线告警，避免无道闸站点产生误报
+
+#### Scenario: LPR 健康明细携带站点与场地
+- **WHEN** 客户端巡检车牌识别设备并生成结构化 `AdditionalData`
+- **THEN** 每路 LPR item SHALL 包含 `siteType`（`LprSiteType` 名称，如 `Scale`）与 `urbanSiteType`（`UrbanSiteType` 名称，如 `Construction`）
+- **AND** 上述字段 SHALL 来自对应 `LicensePlateRecognitionConfig`，不得省略已配置值
