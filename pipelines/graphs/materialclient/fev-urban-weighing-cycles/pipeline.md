@@ -6,6 +6,8 @@
 
 FEV 调研文档：[`docs/2026-11-24-materialclient-urban-100-weighing-sqlite-busy-fev/00-FEV-Urban100条称重数据SQLiteBusy.md`](../../../../docs/2026-11-24-materialclient-urban-100-weighing-sqlite-busy-fev/00-FEV-Urban100条称重数据SQLiteBusy.md)。
 
+纯灌注（不做 BUSY 门禁）：[`urban/urban-weighing-cycles-seed`](../../urban/urban-weighing-cycles-seed/pipeline.md)。
+
 ## 运行
 
 先启动连接独立测试库的 `MaterialClient.Urban` 客户端，启用诊断口（`MinimalWebHost__EnableOnStartup=true`）并通过 `POST /api/settings` 将地磅切换为 `ScaleType.TestMode (2)`。出现授权提示时由用户手动完成授权，等待称重服务就绪后再运行。指定客户端**实际打开**的测试库和日志目录。探针只读数据库，客户端会正常写入测试记录。

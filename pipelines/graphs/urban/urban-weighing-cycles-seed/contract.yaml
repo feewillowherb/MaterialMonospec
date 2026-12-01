@@ -1,0 +1,16 @@
+graphId: urban-weighing-cycles-seed
+inputs:
+  - running MaterialClient.Urban client in TestMode and UrbanMode
+  - database file and log directory actually used by the client
+  - localhost diagnostic API (default http://localhost:9933)
+invariants:
+  - Drive the client through diagnostic HTTP only.
+  - SQLite evidence connection is read-only; the client process performs writes.
+  - Each cycle uses a unique test plate and waits for departure before the next cycle.
+  - SQLITE_BUSY / lock lines are recorded in summary but do not alone fail P2.
+outputs:
+  - summary.json
+  - manifest.yaml
+  - report.md
+  - http.json
+  - log-excerpt.txt

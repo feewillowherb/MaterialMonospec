@@ -15,6 +15,7 @@ UrbanManagement 相关验收 Graph。
 | `urban-db-accesscode-migrate` | probe | `urban-sqlite-accesscode-migrate-verify` |
 | `urban-signalr-online-probe` | probe | `urban-signalr-online-probe` |
 | `recycle-web-contract-vehicle-seed` | ingest | `recycle-web-contract-vehicle-seed`（138 Recycle；默认预览；写入需 `-Apply`） |
+| `urban-weighing-cycles-seed` | ingest | `urban-weighing-cycles-seed`（本机 `MaterialClient.Urban`；默认 100 周期称重灌注；姊妹 FEV：`materialclient/fev-urban-weighing-cycles`） |
 
 新 Graph 落在本目录下独立 slug。同一 `goal` 不得有第二条 `active` Graph。
 

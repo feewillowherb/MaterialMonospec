@@ -1,0 +1,64 @@
+id: urban-weighing-cycles-seed
+created: "2026-12-01"
+graph:
+  product: materialclient
+  domain: urban
+  family: ingest
+  goal: urban-weighing-cycles-seed
+  status: active
+environment: local
+stopOnError: true
+secretsRef: secrets.local.yaml
+sockets:
+  start: urban-diagnostic-idle
+  end: urban-weighing-seeded
+cook: new-object
+
+target:
+  baseUrl: http://localhost:9933
+  fixture: fixtures/scenario.json
+  expectedWeighingMode: 201
+  app: MaterialClient.Urban
+  note: Client writes the working SQLite; cook only drives diagnostic HTTP and reads the DB.
+
+scenario:
+  cycles: 100
+  dryRun: false
+
+steps:
+  - id: bind-target
+    name: Resolve Database/LogRoot; read fixture; open read-only SQLite
+  - id: seed-cycles
+    name: For each cycle inject plate + stable weight + off-scale via diagnostic API
+  - id: verify-rows
+    name: Assert each plate has one WeighingRecords row and one UrbanWeighingExtensions row
+  - id: report
+    name: Write summary.json, http.json, log-excerpt.txt, manifest.yaml, report.md
+
+expect:
+  - id: diagnostic-reachable
+    level: P0
+    description: MaterialClient.Urban diagnostic host answers GET / with scale and test-plate endpoints
+  - id: cycles-completed
+    level: P1
+    description: All requested cycles acknowledge plate/weight and show departure in logs
+  - id: rows-match-plan
+    level: P2
+    description: Each cycle has one Urban-mode WeighingRecords row and one UrbanWeighingExtensions row with matching weight
+  - id: user-ack
+    level: P3
+    description: User accepts the seeded client rows. Agent does not mark P3
+
+humanGates:
+  - urban-client-running-testmode
+  - acceptance
+failurePolicy:
+  retries: 0
+  stopOnError: true
+
+adapters:
+  ingest:
+    mode: script-invoke
+    script: scripts/Invoke-UrbanWeighingCyclesSeed.ps1
+    experimental: true
+    nodeTool: scripts/seed.ts

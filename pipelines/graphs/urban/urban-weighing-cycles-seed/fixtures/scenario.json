@@ -1,0 +1,19 @@
+{
+  "baseUrl": "http://localhost:9933",
+  "cycles": 100,
+  "expectedWeighingMode": 201,
+  "offScaleTons": 0.3,
+  "firstStableTons": 10.95,
+  "stableIncrementTons": 0.1,
+  "weightToleranceTons": 0.05,
+  "initialSettleMs": 4000,
+  "rowTimeoutMs": 45000,
+  "lprTimeoutMs": 45000,
+  "lprHoldRepostMs": 3000,
+  "departureTimeoutMs": 20000,
+  "departureSettleMs": 0,
+  "postRunSettleMs": 10000,
+  "requireRealLprPhoto": true,
+  "lprAttachTypes": [5],
+  "lprDeviceName": "camera_1"
+}
