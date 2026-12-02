@@ -14,14 +14,14 @@ BEGIN
     DECLARE @OrganizeType INT = 2; -- 2 = 项目
     DECLARE @ProductType  INT = 2; -- 2 = 新版本
     DECLARE @Sort         INT = 5002;
-    DECLARE @CoId         INT = 0;
+    DECLARE @CoId         INT = 16;
     DECLARE @ExtInt       INT = 0;
 
     SELECT TOP 1
         @OrganizeType = OrganizeType,
         @ProductType  = ProductType,
         @Sort         = Sort + 1,
-        @CoId         = CoId,
+        @CoId         = CASE WHEN CoId > 0 THEN CoId ELSE 16 END,
         @ExtInt       = ExtInt
     FROM dbo.JC_Product
     WHERE ProductCode = '5001'
@@ -69,8 +69,8 @@ BEGIN
         NULL,
         NULL,
         N'Urban V2 多工控机（固定 4 槽）城管地磅称重系统客户端软件',
-        0,
-        N'system',
+        181,
+        N'凡东管理员',
         GETDATE(),
         0,
         NULL,

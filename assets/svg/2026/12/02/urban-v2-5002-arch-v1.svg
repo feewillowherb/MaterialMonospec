@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860">
+  <title>Urban V2 (5002) 四槽多工控机授权与 5001/5002 并存架构图</title>
+  <desc>展示 BasePlatform、UrbanManagement 与 MaterialClient.Urban 1.0/2.0 在 5001 单机与 5002 固定四槽并存下的存储结构、F4 验签分流、SiteName 快照以及 Admin 列表重名根因与折叠逻辑。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 22px "Microsoft YaHei", "Segoe UI", sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px "Microsoft YaHei", "Segoe UI", sans-serif; fill: #475569; }
+      .lane { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 12; }
+      .lane-bp { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; rx: 12; }
+      .lane-um { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; rx: 12; }
+      .lane-mc { fill: #fff7ed; stroke: #ea580c; stroke-width: 1.5; rx: 12; }
+      .lane-hd-bp { fill: #1d4ed8; font: 700 15px "Microsoft YaHei", sans-serif; }
+      .lane-hd-um { fill: #15803d; font: 700 15px "Microsoft YaHei", sans-serif; }
+      .lane-hd-mc { fill: #c2410c; font: 700 15px "Microsoft YaHei", sans-serif; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .card-hi { fill: #fefce8; stroke: #eab308; stroke-width: 1.5; rx: 8; }
+      .card-warn { fill: #fef2f2; stroke: #ef4444; stroke-width: 1.5; rx: 10; }
+      .card-ok { fill: #ecfdf5; stroke: #10b981; stroke-width: 1.5; rx: 10; }
+      .hd { font: 700 13px "Microsoft YaHei", sans-serif; fill: #1e293b; }
+      .txt { font: 400 12px "Microsoft YaHei", sans-serif; fill: #334155; }
+      .mono { font: 600 11.5px Consolas, "Courier New", monospace; fill: #0f172a; }
+      .badge-v1 { fill: #e2e8f0; rx: 4; }
+      .badge-v2 { fill: #dbeafe; rx: 4; }
+      .badge-txt-v1 { font: 700 11px Consolas, sans-serif; fill: #334155; }
+      .badge-txt-v2 { font: 700 11px Consolas, sans-serif; fill: #1d4ed8; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#ah); }
+      .arrow-blue { stroke: #2563eb; stroke-width: 2; fill: none; marker-end: url(#ah-blue); }
+      .arrow-green { stroke: #16a34a; stroke-width: 2; fill: none; marker-end: url(#ah-green); }
+      .alabel { font: 600 11px "Microsoft YaHei", sans-serif; fill: #334155; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="ah-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="860"/>
+
+  <!-- Header -->
+  <text class="title" x="30" y="42">Urban V2 (5002) 四槽多工控机授权与 5001 / 5002 并存架构</text>
+  <text class="subtitle" x="30" y="66">权威源在 BasePlatform（无物理外键子表）· UrbanManagement 同时兼容 5001/5002 · 2.0 客户端仅支持 5002（全新安装）</text>
+
+  <!-- Column 1: BasePlatform -->
+  <rect class="lane-bp" x="28" y="88" width="365" height="532"/>
+  <text class="lane-hd-bp" x="46" y="114">1. BasePlatform &amp; PublicApi（8501 / 8551）</text>
+
+  <rect class="card" x="44" y="128" width="333" height="92"/>
+  <text class="hd" x="58" y="150">产品与授权主表（FD_Base）</text>
+  <rect class="badge-v1" x="58" y="160" width="46" height="18"/>
+  <text class="badge-txt-v1" x="66" y="173">5001</text>
+  <text class="txt" x="112" y="173">JC_ProductAuthority.MachineCode（单机覆盖）</text>
+  <rect class="badge-v2" x="58" y="186" width="46" height="18"/>
+  <text class="badge-txt-v2" x="66" y="199">5002</text>
+  <text class="txt" x="112" y="199">同项目可并存（不互斥），共享 AccessCode/有效期</text>
+
+  <rect class="card-hi" x="44" y="232" width="333" height="122"/>
+  <text class="hd" x="58" y="254">JC_ProductAuthoritySlot（5002 四槽子表）</text>
+  <text class="mono" x="58" y="274">UX(AuthorityId, Slot) · 无物理 FK</text>
+  <text class="txt" x="58" y="295">• 固定槽位 Slot ∈ {1, 2, 3, 4}</text>
+  <text class="txt" x="58" y="314">• MachineCode 可空（预留后期按槽解绑）</text>
+  <text class="txt" x="58" y="333">• SiteName 仅允许在 BP 修改（默认 场地1~4）</text>
+
+  <rect class="card" x="44" y="366" width="333" height="114"/>
+  <text class="hd" x="58" y="388">发码选槽与激活（ActivateUrban）</text>
+  <text class="txt" x="58" y="409">• 后台弹窗展示 4 槽（场地名 + 遮掩机器码）</text>
+  <text class="txt" x="58" y="428">• Redis 载荷带 ProductCode=5002, Slot, SiteName</text>
+  <text class="txt" x="58" y="447">• 同槽覆盖 / 同机跨槽拒绝(D17) / 无离线 .urban</text>
+  <text class="txt" x="58" y="466">• 签发 JWT 含 productCode, machineCode, slot, siteName</text>
+
+  <rect class="card" x="44" y="492" width="333" height="112"/>
+  <text class="hd" x="58" y="514">PublicApi 对外契约</text>
+  <text class="mono" x="58" y="535">POST /Api/Auth/ActivateUrban (5001/5002)</text>
+  <text class="mono" x="58" y="555">GET  /Api/Auth/RefreshJwt (按请求机验非空槽)</text>
+  <text class="mono" x="58" y="575">GET  /Api/ProjectCatalog/ListProjects</text>
+  <text class="txt" x="58" y="594">  5001(限萧山) / 5002(不限区域, 附 slots[] 明细)</text>
+
+  <!-- Column 2: UrbanManagement -->
+  <rect class="lane-um" x="438" y="88" width="420" height="532"/>
+  <text class="lane-hd-um" x="456" y="114">2. UrbanManagement（5333 / 5334）</text>
+
+  <rect class="card" x="454" y="128" width="388" height="112"/>
+  <text class="hd" x="468" y="150">GovProjects（唯一索引 SourceProId + ProductCode）</text>
+  <rect class="badge-v1" x="468" y="160" width="46" height="18"/>
+  <text class="badge-txt-v1" x="476" y="173">5001</text>
+  <text class="txt" x="522" y="173">Id = SourceProId（单字段 MachineCode + 有效期）</text>
+  <rect class="badge-v2" x="468" y="186" width="46" height="18"/>
+  <text class="badge-txt-v2" x="476" y="199">5002</text>
+  <text class="txt" x="522" y="199">Id = XOR(SourceProId, 0x55/32)（独立行不覆盖）</text>
+  <text class="txt" x="468" y="224">GovProjectPullManager 按 5001/5002/5020 分别拉取（只增不删）</text>
+
+  <rect class="card-hi" x="454" y="252" width="388" height="84"/>
+  <text class="hd" x="468" y="274">GovProjectMachineSlots（5002 槽位镜像子表）</text>
+  <text class="mono" x="468" y="294">UX(ProId, Slot) · 无物理 FK · 只读同步自 BP</text>
+  <text class="txt" x="468" y="316">• 激活代理实时 Upsert 单槽 · Catalog 周期同步 SiteName/空槽</text>
+
+  <rect class="card" x="454" y="348" width="388" height="122"/>
+  <text class="hd" x="468" y="370">JwtAntiTamperService（F4 防篡改按 JWT 分流）</text>
+  <text class="txt" x="468" y="392">• 解析 JWT productCode（缺省按 5001 兼容 1.0 老端）</text>
+  <text class="txt" x="468" y="412">• 5001：jwt.machineCode == GovProject.MachineCode</text>
+  <text class="txt" x="468" y="432">• 5002：jwt.machineCode ∈ 非空槽集合（不区分大小写）</text>
+  <text class="txt" x="468" y="452">• RefreshJwt：5002 传请求机 machineCode 换发最新 SiteName</text>
+
+  <rect class="card" x="454" y="482" width="388" height="122"/>
+  <text class="hd" x="468" y="504">业务落库、政府同步与多机运维</text>
+  <text class="txt" x="468" y="525">• 称重/过车表新增 SiteName 快照列（改名不影响历史）</text>
+  <text class="txt" x="468" y="545">• GovSyncManager 按规范 SourceProId 去重上推政府平台</text>
+  <text class="txt" x="468" y="565">• SignalR / 设备健康 / 日志 / OTA 原生按 (ProId, ClientId)</text>
+  <text class="txt" x="468" y="585">• 审批回推按 ProId 广播，由各客户端按本机记录过滤</text>
+
+  <!-- Column 3: MaterialClient -->
+  <rect class="lane-mc" x="903" y="88" width="349" height="532"/>
+  <text class="lane-hd-mc" x="921" y="114">3. 现场工控机客户端</text>
+
+  <rect class="card" x="919" y="128" width="317" height="92"/>
+  <rect class="badge-v1" x="933" y="142" width="46" height="18"/>
+  <text class="badge-txt-v1" x="941" y="155">5001</text>
+  <text class="hd" x="987" y="156">1.0 老客户端（原地兼容）</text>
+  <text class="txt" x="933" y="180">• 单机绑定，继续走 UM 5001 验签与上传通道</text>
+  <text class="txt" x="933" y="200">• 无 1.0 → 2.0 升级需求，老数据可直接废弃</text>
+
+  <rect class="card-hi" x="919" y="236" width="317" height="368"/>
+  <rect class="badge-v2" x="933" y="250" width="46" height="18"/>
+  <text class="badge-txt-v2" x="941" y="263">5002</text>
+  <text class="hd" x="987" y="264">2.0 新客户端（最多 4 台并存）</text>
+
+  <!-- 4 Slots boxes -->
+  <rect class="card" x="933" y="280" width="138" height="50"/>
+  <text class="hd" x="943" y="300">槽位 1 · 东门地磅</text>
+  <text class="mono" x="943" y="318">IPC-A (在线称重)</text>
+
+  <rect class="card" x="1084" y="280" width="138" height="50"/>
+  <text class="hd" x="1094" y="300">槽位 2 · 西门地磅</text>
+  <text class="mono" x="1094" y="318">IPC-B (在线称重)</text>
+
+  <rect class="card" x="933" y="340" width="138" height="50"/>
+  <text class="hd" x="943" y="360">槽位 3 · 北门卡口</text>
+  <text class="mono" x="943" y="378">IPC-C (过车抓拍)</text>
+
+  <rect class="card" x="1084" y="340" width="138" height="50" stroke-dasharray="4 3"/>
+  <text class="hd" x="1094" y="360">槽位 4 · 场地4</text>
+  <text class="mono" x="1094" y="378">空槽 (预留扩展)</text>
+
+  <text class="hd" x="933" y="418">2.0 客户端硬约束（v2.0.6+）</text>
+  <text class="txt" x="933" y="440">• 启动门禁与激活仅认 productCode == 5002</text>
+  <text class="txt" x="933" y="460">  （拒绝 5001 或缺 productCode 的旧 JWT）</text>
+  <text class="txt" x="933" y="482">• SQLite LicenseInfo 存本机 ProductCode /</text>
+  <text class="txt" x="933" y="500">  Slot / SiteName / LatestJwtToken</text>
+  <text class="txt" x="933" y="522">• 称重与过车上传携带 SiteName 快照</text>
+  <text class="txt" x="933" y="544">• RefreshJwt 自动同步 BP 最新 SiteName</text>
+  <text class="txt" x="933" y="566">• 收到非本机审批广播时静默忽略（不发 ACK）</text>
+  <text class="txt" x="933" y="588">• 仅本机所在槽被覆盖时触发 DeviceChanged</text>
+
+  <!-- Arrows between columns -->
+  <path class="arrow-blue" d="M 393 292 L 438 292"/>
+  <text class="alabel" x="396" y="284">Catalog</text>
+
+  <path class="arrow-blue" d="M 438 424 L 393 424"/>
+  <text class="alabel" x="396" y="416">激活/刷码</text>
+
+  <path class="arrow-green" d="M 903 330 L 858 330"/>
+  <text class="alabel" x="860" y="322">JWT+快照</text>
+
+  <path class="arrow-green" d="M 858 450 L 903 450"/>
+  <text class="alabel" x="860" y="442">新JWT/推</text>
+
+  <!-- Bottom Callout: Admin Duplicate Issue & Fold Design -->
+  <rect class="card-warn" x="28" y="644" width="600" height="190"/>
+  <text class="hd" x="46" y="670" fill="#b91c1c">当前问题：为什么 Admin 项目列表出现两个同名项目？</text>
+  <text class="txt" x="46" y="696">1. 数据库层：为实现 5001 与 5002 不互斥并存，GovProjects 按 (SourceProId, ProductCode) 存两行：</text>
+  <text class="mono" x="62" y="718">行A: Id=ProId, ProductCode=5001   |   行B: Id=XOR(ProId), ProductCode=5002</text>
+  <text class="txt" x="46" y="742">2. 拉取层：GovProjectPullManager 只做新增/更新，BP 取消 5001 授权后本地 5001 行仍残留。</text>
+  <text class="txt" x="46" y="766">3. 列表层：GovProjectAppService.GetListAsync 同时查出 5001 与 5002 且未去重，</text>
+  <text class="txt" x="62" y="786">导致 Admin 出现两行同名项目，且两行共享同一批 (ProId, ClientId) 工控机在线态。</text>
+  <text class="txt" x="46" y="814" fill="#991b1b">结论：即便取消 5001 授权，不改列表聚合逻辑，重名行仍会存在。</text>
+
+  <rect class="card-ok" x="652" y="644" width="600" height="190"/>
+  <text class="hd" x="670" y="670" fill="#047857">推荐治本方案：底层保持双行隔离，Admin 列表按 SourceProId 折叠为 1 行</text>
+  <text class="txt" x="670" y="696">1. 底层不动：继续保留 (SourceProId, 5001) 与 (SourceProId, 5002) 两行，</text>
+  <text class="txt" x="686" y="716">确保 5001/5002 各自独立验签（F4）与独立有效期，互不覆盖。</text>
+  <text class="txt" x="670" y="742">2. GetListAsync 聚合：城管列表按 canonical SourceProId 分组折叠成 1 行展示</text>
+  <text class="txt" x="686" y="762">（优先取 5002 信息；IsSyncEnabled 任一开启即开启；AuthEndTime 取较晚值）。</text>
+  <text class="txt" x="670" y="788">3. SetIsSyncEnabledAsync 联动：切换同步开关时同步更新同 SourceProId 的 5001/5002 两行。</text>
+  <text class="txt" x="670" y="814" fill="#065f46">效果：Admin 永远 1 项目 1 行，同时兼容老 5001 残留与未来 5001/5002 并存。</text>
+</svg>

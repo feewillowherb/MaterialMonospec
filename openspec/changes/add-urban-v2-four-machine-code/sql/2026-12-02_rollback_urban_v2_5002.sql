@@ -8,7 +8,8 @@ UPDATE dbo.JC_Product
 SET DeleteStatus = 1,
     Status = 0,
     UpdateTime = GETDATE(),
-    UpdateUser = N'system'
+    UpdateUserId = 181,
+    UpdateUser = N'凡东管理员'
 WHERE ProductCode = '5002'
   AND DeleteStatus = 0;
 
