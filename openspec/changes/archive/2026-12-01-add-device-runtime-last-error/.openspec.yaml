@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-01
+effort:
+  tier: M
+  tokens_estimate: "15万-40万"
+  notes: "跨 MaterialClient 与 UrbanManagement，复用现有 SignalR/Redis 设备健康快照链路"
