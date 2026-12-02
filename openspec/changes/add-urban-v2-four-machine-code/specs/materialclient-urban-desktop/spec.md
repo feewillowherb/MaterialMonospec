@@ -4,14 +4,14 @@
 
 ### Requirement: Urban 配置模式
 
-MaterialClient.Urban 2.0 MUST use `UrbanMode = 201` and `ProductCode.UrbanV2 = 5050`, MUST NOT support `5001` or other `WeighingMode` values. Configuration SHALL be queried via `ISettingsService`.
+MaterialClient.Urban 2.0 MUST use `UrbanMode = 201` and `ProductCode.UrbanV2 = 5002`, MUST NOT support `5001` or other `WeighingMode` values. Configuration SHALL be queried via `ISettingsService`.
 
 #### Scenario: Urban 2.0 mode and product code identification
 
 - **WHEN** MaterialClient.Urban 2.0 queries current `WeighingMode` and product code
 - **THEN** `WeighingMode` SHALL return `UrbanMode (201)`
-- **AND** `GetProductCodeAsync()` SHALL return `ProductCode.UrbanV2 (5050)`
-- **AND** online activation requests SHALL send `ProductCode = 5050`
+- **AND** `GetProductCodeAsync()` SHALL return `ProductCode.UrbanV2 (5002)`
+- **AND** online activation requests SHALL send `ProductCode = 5002`
 
 ## ADDED Requirements
 
