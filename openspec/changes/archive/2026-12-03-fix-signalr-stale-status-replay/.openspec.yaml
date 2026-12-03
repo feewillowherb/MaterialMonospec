@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-03
+effort:
+  tier: S
+  tokens_estimate: "5万-15万"
+  notes: "单仓 MaterialClient 局部修复 + 单元测试"

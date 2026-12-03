@@ -3,12 +3,10 @@
 ## Purpose
 
 定义桌面端（MaterialClient）与服务端（UrbanManagement）之间基于 SignalR 的设备状态实时上传能力，涵盖连接管理、状态上报、消息协议、错误处理、重连机制等技术要求。
-
 ## Requirements
-
 ### Requirement: 服务端 SignalR Hub 端点注册
 
-UrbanManagement 应用必须提供 DeviceStatusHub SignalR 端点，支持客户端通过 WebSocket 连接并进行设备状态消息交互。
+UrbanManagement 应用 SHALL 提供 DeviceStatusHub SignalR 端点，支持客户端通过 WebSocket 连接并进行设备状态消息交互。
 
 #### Scenario: Hub 端点可访问
 
@@ -40,7 +38,7 @@ UrbanManagement 应用必须提供 DeviceStatusHub SignalR 端点，支持客户
 
 ### Requirement: 客户端 SignalR 连接管理
 
-MaterialClient 必须提供 DeviceStatusSignalRClient 单例服务，负责管理与服务端的 SignalR 连接生命周期，包括启动、停止、状态监控和自动重连。
+MaterialClient SHALL 提供 DeviceStatusSignalRClient 单例服务，负责管理与服务端的 SignalR 连接生命周期，包括启动、停止、状态监控和自动重连。
 
 #### Scenario: 客户端启动连接
 
@@ -93,26 +91,26 @@ MaterialClient 必须提供 DeviceStatusSignalRClient 单例服务，负责管�
 
 ### Requirement: 设备状态上报
 
-桌面端必须通过 ILocalEventBus 订阅设备状态变化事件，并将事件转换为包含 ProId 和 ProName 的 SignalR 消息发送至服务端。
+桌面端 SHALL 通过 ILocalEventBus 订阅设备状态变化事件，将事件转换为包含 ProId 和 ProName 的 SignalR 消息发送至服务端；在连接断开或发送失败时 MUST 按 `DeviceType` 仅缓冲未过期的最新状态消息。
 
 #### Scenario: 订阅设备状态事件
 
 - **WHEN** MaterialClient 应用初始化
 - **THEN** `DeviceStatusEventHandler` SHALL 注册为 ITransientDependency
-- **AND** 实现 `ILocalEventHandler<StatusChangedEventData>` 接口
+- **AND** 实现 `ILocalEventHandler<DeviceStatusChangedEventData>` 接口
 - **AND** 自动订阅所有设备状态变化事件
 
 #### Scenario: 处理设备状态事件
 
 - **假设** 设备状态事件包含设备类型和在线状态
-- **WHEN** `DeviceStatusEventHandler` 接收到 `StatusChangedEventData` 事件
+- **WHEN** `DeviceStatusEventHandler` 接收到 `DeviceStatusChangedEventData` 事件
 - **THEN** 处理器 SHALL 从 `ILicenseService.GetCurrentLicenseAsync()` 读取 LicenseInfo
 - **AND** 设置 `ProId` 为 `LicenseInfo.ProjectId.ToString()`（主键）
 - **AND** 设置 `ProName` 为 `LicenseInfo.ProName`（展示名称）
 - **AND** 设置 `ClientId` 为本地机器码或配置值
 - **AND** 设置 `DeviceType` 为事件中的设备类型
 - **AND** 设置 `Status` 为 "Online" 或 "Offline"
-- **AND** 设置 `Timestamp` 为当前时间
+- **AND** 设置 `Timestamp` 为当前 UTC 时间
 - **AND** 调用 `DeviceStatusSignalRClient.UploadStatusAsync()`
 
 #### Scenario: 发送状态消息至服务端
@@ -124,18 +122,19 @@ MaterialClient 必须提供 DeviceStatusSignalRClient 单例服务，负责管�
 - **AND** 参数为序列化后的 `DeviceStatusMessage`
 - **AND** 发送成功后返回
 
-#### Scenario: 连接断开时缓存消息
+#### Scenario: 连接断开时按设备类型缓存最新状态消息
 
 - **假设** SignalR 连接状态为 Disconnected 或 Reconnecting
 - **WHEN** `DeviceStatusSignalRClient.UploadStatusAsync()` 被调用
-- **THEN** 客户端 SHALL 将消息加入内存缓存队列
-- **AND** 队列最大容量为 100 条消息
+- **THEN** 客户端 SHALL 将未过期的消息写入内存缓冲
+- **AND** 同一 `DeviceType`（忽略大小写）SHALL 仅保留时间戳最新的状态消息，覆盖已被取代的历史状态
+- **AND** 缓冲最大容量默认为 100 条（受 `SignalR:MessageQueueSize` 约束）
 - **AND** 超过容量时移除最旧消息（FIFO）
 - **AND** 记录警告日志
 
 ### Requirement: 自动重连机制
 
-客户端必须实现指数退避重连策略，在网络中断或服务重启场景下自动恢复连接。
+客户端 SHALL 实现指数退避重连策略，在网络中断或服务重启场景下自动恢复连接，并在重连刷新缓冲时 MUST 丢弃超过有效期的陈旧设备状态消息，不得向服务端重放过期状态。
 
 #### Scenario: 检测连接断开
 
@@ -153,14 +152,23 @@ MaterialClient 必须提供 DeviceStatusSignalRClient 单例服务，负责管�
 - **AND** 最大延迟不超过 60 秒
 - **AND** 每次重连前记录调试日志
 
-#### Scenario: 重连成功
+#### Scenario: 重连成功仅刷新未过期最新状态
 
-- **假设** 连接处于 Reconnecting 状态
+- **假设** 连接处于 Reconnecting 状态，或内存缓冲中滞留了断线/发送失败期间的状态消息
 - **WHEN** HubConnection 成功重新连接
 - **THEN** 客户端 SHALL 更新连接状态为 Connected
 - **AND** 清空重连计数器
-- **AND** 发送缓存队列中的消息（如有）
+- **AND** 刷新缓冲前 SHALL 丢弃时间戳超出 `SignalR:MaxQueuedMessageAgeSeconds` 有效期的陈旧消息，不得调用 `UploadStatus` 重放过期消息
+- **AND** 若存在被丢弃的过期消息，SHALL 记录汇总日志包含丢弃数量
+- **AND** 仅发送未过期且按 `DeviceType` 合并后的最新状态消息（如有）
 - **AND** 记录信息日志
+
+#### Scenario: 重连刷新遇到发送失败时不回放过期消息
+
+- **假设** 重连刷新期间 `SendAsync("UploadStatus", ...)` 抛出异常
+- **WHEN** 客户端中止本轮刷新并重新暂存未发送消息
+- **THEN** 客户端 SHALL 仅将仍处于 `SignalR:MaxQueuedMessageAgeSeconds` 有效期内的未发送消息放回缓冲
+- **AND** SHALL 丢弃已过期的消息
 
 #### Scenario: 重连失败达到上限
 
@@ -180,7 +188,7 @@ MaterialClient 必须提供 DeviceStatusSignalRClient 单例服务，负责管�
 
 ### Requirement: 服务端状态处理
 
-服务端必须提供 DeviceStatusService 处理接收到的设备状态消息，支持日志记录、消息分发和可选的持久化。
+服务端 SHALL 提供 DeviceStatusService 处理接收到的设备状态消息，支持日志记录、消息分发和可选的持久化。
 
 #### Scenario: 接收并验证消息
 
@@ -273,7 +281,7 @@ DeviceStatusHub / DeviceStatusService 在客户端实例上线与断线时 MUST 
 
 ### Requirement: 错误处理与日志
 
-系统必须实现分层错误处理和完善的日志记录，支持问题诊断和运维监控。
+系统 SHALL 实现分层错误处理和完善的日志记录，支持问题诊断和运维监控。
 
 #### Scenario: 客户端连接超时
 
@@ -311,7 +319,7 @@ DeviceStatusHub / DeviceStatusService 在客户端实例上线与断线时 MUST 
 
 ### Requirement: 性能与限流
 
-系统必须实现消息限流和资源保护，防止高频状态变化导致系统过载。
+系统 SHALL 实现消息限流和资源保护，防止高频状态变化导致系统过载。
 
 #### Scenario: 消息发送限流
 
@@ -341,7 +349,7 @@ DeviceStatusHub / DeviceStatusService 在客户端实例上线与断线时 MUST 
 
 ### Requirement: 可配置性
 
-系统必须支持通过配置文件调整关键参数，无需重新编译即可适配不同环境。
+系统 SHALL 支持通过配置文件调整关键参数（包含 `SignalR:MaxQueuedMessageAgeSeconds` 离线状态消息最大存活时间），无需重新编译即可适配不同环境。
 
 #### Scenario: 配置服务端 URL
 
@@ -366,6 +374,14 @@ DeviceStatusHub / DeviceStatusService 在客户端实例上线与断线时 MUST 
 - **AND** 配置值必须大于 0 且不超过 1000
 - **AND** 超出范围时使用默认值
 
+#### Scenario: 配置离线状态消息最大存活时间
+
+- **WHEN** DeviceStatusSignalRClient 初始化
+- **THEN** 系统 SHALL 从配置读取 `SignalR:MaxQueuedMessageAgeSeconds`
+- **AND** 默认值为 `300`（5 分钟）
+- **AND** 合法范围为 `10` 到 `3600` 秒（严格小于服务端 ±24 小时校验窗口）
+- **AND** 配置值小于 `10` 或大于 `3600` 时回退使用默认值 `300`
+
 #### Scenario: 配置服务端 CORS
 
 - **WHEN** UrbanManagement 应用启动
@@ -376,7 +392,7 @@ DeviceStatusHub / DeviceStatusService 在客户端实例上线与断线时 MUST 
 
 ### Requirement: 客户端日志拉取能力注册
 
-DeviceStatusHub 必须提供客户端注册日志拉取能力的方法。
+DeviceStatusHub SHALL 提供客户端注册日志拉取能力的方法。
 
 #### Scenario: 注册日志拉取能力
 
@@ -406,7 +422,7 @@ DeviceStatusHub 必须提供客户端注册日志拉取能力的方法。
 
 ### Requirement: 请求客户端日志列表
 
-DeviceStatusHub 必须提供服务端请求客户端日志列表的方法。
+DeviceStatusHub SHALL 提供服务端请求客户端日志列表的方法。
 
 #### Scenario: 发送日志列表请求
 
@@ -438,7 +454,7 @@ DeviceStatusHub 必须提供服务端请求客户端日志列表的方法。
 
 ### Requirement: 返回客户端日志列表
 
-DeviceStatusHub 必须提供客户端返回日志列表响应的方法。
+DeviceStatusHub SHALL 提供客户端返回日志列表响应的方法。
 
 #### Scenario: 接收日志列表响应
 
@@ -474,7 +490,7 @@ DeviceStatusHub 必须提供客户端返回日志列表响应的方法。
 
 ### Requirement: 日志请求者订阅管理
 
-DeviceStatusHub 必须提供 HTTP 会话订阅日志响应的方法。
+DeviceStatusHub SHALL 提供 HTTP 会话订阅日志响应的方法。
 
 #### Scenario: 订阅日志响应
 
@@ -505,7 +521,7 @@ DeviceStatusHub 必须提供 HTTP 会话订阅日志响应的方法。
 
 ### Requirement: 内存字典管理
 
-DeviceStatusHub 必须安全地管理客户端能力和订阅信息的内存字典。
+DeviceStatusHub SHALL 安全地管理客户端能力和订阅信息的内存字典。
 
 #### Scenario: 线程安全访问
 
@@ -533,7 +549,7 @@ DeviceStatusHub 必须安全地管理客户端能力和订阅信息的内存字�
 
 ### Requirement: 与现有功能隔离
 
-新增的日志拉取功能不得影响现有的设备状态上传功能。
+新增的日志拉取功能 MUST NOT 影响现有的设备状态上传功能。
 
 #### Scenario: 设备状态上传不受影响
 
@@ -611,3 +627,4 @@ When `DeviceStatusHub` / `DeviceStatusService` handles a qualifying `UploadStatu
 - **WHEN** presence is renewed for a desktop client via SignalR
 - **THEN** renewal SHALL use existing `UploadStatus`
 - **AND** SHALL NOT require a new Hub RPC such as `Ping` or `Heartbeat`
+
