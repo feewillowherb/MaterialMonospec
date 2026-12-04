@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-04
+effort:
+  tier: L
+  tokens_estimate: "40万-100万"
+  notes: "跨 MaterialClient（Common/Urban/Recycle）与 UrbanManagement；枚举白名单 + 海康双图 + 通行/称重/上传/Admin"
