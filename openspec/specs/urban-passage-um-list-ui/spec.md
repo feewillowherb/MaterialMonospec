@@ -20,33 +20,25 @@ UrbanManagement Blazor pages「卡口进出」and「成品进出」SHALL display
 
 ### Requirement: Passage list view-photo action
 
-Both passage list pages SHALL provide a per-row「查看照片」action that opens a modal dialog showing the row large image when available.
+Both Urban Admin passage list endpoints SHALL return up to two photo references per row in `previewPhotos`, using attachment metadata fetched in a batch for the current page. List queries SHALL avoid reading original image files and SHALL omit Base64 image fields.
 
-#### Scenario: Open photo when image present
+#### Scenario: Page contains attached photos
 
-- **WHEN** the operator clicks「查看照片」on a row whose list DTO has non-empty `LargeImageBase64`
-- **THEN** a modal MUST open showing that image
-- **AND** the dialog title MUST include plate display and capture time
-- **AND** closing the dialog MUST return to the list without navigation
+- **WHEN** an operator loads or filters either passage list and a returned row has attached photos
+- **THEN** the response includes up to two authenticated attachment URLs in `previewPhotos`
+- **AND** the inline photo column loads the images by URL and supports the existing lightbox preview.
 
-#### Scenario: Open photo when image missing
+#### Scenario: Row has no attached photos
 
-- **WHEN** the operator clicks「查看照片」on a row with null or empty `LargeImageBase64`
-- **THEN** the modal MUST still open
-- **AND** MUST show an empty-state message (no silent no-op)
-
-#### Scenario: Pages do not use weighing photo API
-
-- **WHEN** passage photo dialog loads content
-- **THEN** it MUST NOT call weighing-record AppService photo APIs
-- **AND** MUST use passage list DTO image data (or a future passage-scoped API if introduced in the same change)
+- **WHEN** a returned passage row has no attached photos
+- **THEN** the response contains an empty `previewPhotos` list and the page shows the existing missing-photo placeholders.
 
 ### Requirement: Passage list actions coexist with reset sync
 
-「查看照片」MUST appear in the actions column alongside the existing「重置同步」control when reset is allowed. Reset behavior MUST remain unchanged by this capability.
+The passage list SHALL offer inline photo previews in the photo column and retain the existing sync reset control and behavior.
 
-#### Scenario: Both actions visible when reset allowed
+#### Scenario: A row is eligible for sync reset
 
-- **WHEN** a passage row has `SyncType` Success or Failed (TEMP reset eligibility)
-- **THEN** the actions cell MUST show both「查看照片」and「重置同步」
+- **WHEN** a passage row qualifies for sync reset
+- **THEN** the action column shows the existing reset control and the photo column continues to show the row's photo previews or placeholders.
 
