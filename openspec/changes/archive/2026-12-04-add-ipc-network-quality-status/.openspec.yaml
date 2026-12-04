@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-04
+effort:
+  tier: M
+  tokens_estimate: "20万-40万"
+  notes: "跨 MaterialClient + UrbanManagement，轻量常态采集 + Redis 缓存 + Admin Vue 展示，无数据库迁移"
