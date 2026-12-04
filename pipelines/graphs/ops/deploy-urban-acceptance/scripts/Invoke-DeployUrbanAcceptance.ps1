@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Ingest cook: deploy UrbanManagement (one image per service project: gateway, ingest x2, attachment, realtime, admin,
@@ -106,6 +106,16 @@ $memMinMb = C "memMinAvailableMb" "500"
 $recyclePublicPort = C "recyclePublicPort" "5234"
 $expectedServiceImages = C "expectedServiceImages" "8"
 $urbanRepo = Join-Path $RepoRoot ((C "urbanRepoRel" "repos/UrbanManagement") -replace '/', '\')
+if (Test-Path -LiteralPath $urbanRepo) {
+    $urbanLink = Get-Item -LiteralPath $urbanRepo
+    if ($urbanLink.Target) {
+        $target = @($urbanLink.Target)[0]
+        if (-not [System.IO.Path]::IsPathRooted($target)) {
+            $target = Join-Path (Split-Path -Parent $urbanLink.FullName) $target
+        }
+        $urbanRepo = $target
+    }
+}
 $sourceDb = Join-Path $RepoRoot ((C "importSourceRel" "_tmp/UrbanManagement_test.upgraded.db") -replace '/', '\')
 $stageRoot = Join-Path $RepoRoot ((C "stageRootRel" "_tmp/deploy-urban") -replace '/', '\')
 $remoteScript = Join-Path $GraphRoot ((C "remoteScriptRel" "scripts/remote-urban-deploy.sh") -replace '/', '\')
@@ -122,7 +132,8 @@ if (-not [string]::IsNullOrWhiteSpace($secretsRecyclePort)) { $recyclePublicPort
 if ([string]::IsNullOrWhiteSpace($hostVal) -or [string]::IsNullOrWhiteSpace($userVal)) {
     throw "Missing SSH target. Set secrets.local.yaml host/user."
 }
-if ($Mode -eq "deploy" -and -not (Test-Path -LiteralPath $sourceDb)) { throw "Import source not found: $sourceDb" }
+$hasSourceDb = Test-Path -LiteralPath $sourceDb
+if ($Mode -eq "deploy" -and $ResetDatabase -and -not $hasSourceDb) { throw "Import source not found (required for -ResetDatabase): $sourceDb" }
 if ($Mode -eq "deploy" -and [string]::IsNullOrWhiteSpace($adminSsoBaseUrl)) {
     throw "Missing secrets.local.yaml adminSsoBaseUrl (required for um-admin / um-recycle SSO)."
 }
@@ -168,6 +179,21 @@ try {
             New-Item -ItemType Directory -Force -Path (Join-Path $stageDir "ctx") | Out-Null
             $ctx = Join-Path $stageDir "ctx"
             $started = Get-Date
+            $adminClient = Join-Path $urbanRepo "src\UrbanManagement.Admin\client"
+            if (Test-Path -LiteralPath (Join-Path $adminClient "package.json")) {
+                Write-Host "[deploy-urban-acceptance] npm run build (Admin client)"
+                $prevEa = $ErrorActionPreference
+                $ErrorActionPreference = "Continue"
+                Push-Location -LiteralPath $adminClient
+                try {
+                    & npm run build *> (Join-Path $prepareDir "npm-admin-client.log")
+                    if ($LASTEXITCODE -ne 0) { throw "Admin client npm build failed (see prepare/npm-admin-client.log)" }
+                }
+                finally {
+                    Pop-Location
+                    $ErrorActionPreference = $prevEa
+                }
+            }
             $recycleClient = Join-Path $urbanRepo "src\UrbanManagement.Recycle\client"
             if (Test-Path -LiteralPath (Join-Path $recycleClient "package.json")) {
                 Write-Host "[deploy-urban-acceptance] npm run build (Recycle client)"
@@ -213,8 +239,13 @@ try {
         Write-Utf8NoBom -Path (Join-Path $prepareDir "build.json") -Content ($build | ConvertTo-Json)
 
         [void](& $SharedInvoke @sshCommon -RemoteCommand "mkdir -p /tmp/um-deploy/$runId" -EvidenceDir (Join-Path $RunDir "ssh-stage") -SkipDestructiveCheck)
-        & $SharedScp @sshCommon -LocalPath @($bundle, $sourceDb) -RemoteDir "/tmp/um-deploy/$runId" -EvidenceDir (Join-Path $RunDir "scp")
-        [void](& $SharedInvoke @sshCommon -RemoteCommand "mv /tmp/um-deploy/$runId/$(Split-Path -Leaf $sourceDb) /tmp/um-deploy/$runId/source.db" -EvidenceDir (Join-Path $RunDir "ssh-stage-rename") -SkipDestructiveCheck)
+        if ($hasSourceDb) {
+            & $SharedScp @sshCommon -LocalPath @($bundle, $sourceDb) -RemoteDir "/tmp/um-deploy/$runId" -EvidenceDir (Join-Path $RunDir "scp")
+            [void](& $SharedInvoke @sshCommon -RemoteCommand "mv /tmp/um-deploy/$runId/$(Split-Path -Leaf $sourceDb) /tmp/um-deploy/$runId/source.db" -EvidenceDir (Join-Path $RunDir "ssh-stage-rename") -SkipDestructiveCheck)
+        }
+        else {
+            & $SharedScp @sshCommon -LocalPath @($bundle) -RemoteDir "/tmp/um-deploy/$runId" -EvidenceDir (Join-Path $RunDir "scp")
+        }
     }
 
     $localSecret = Join-Path $urbanRepo "src\UrbanManagement.Hosting\appsettings.secret.json"
@@ -237,9 +268,14 @@ try {
         $stdinText += "`n"
     }
     $body = [System.IO.File]::ReadAllText($remoteScript, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n" -replace "`r", "`n"
-    $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($body))
+    $remoteScriptLf = Join-Path $prepareDir "remote-urban-deploy.sh"
+    Write-Utf8NoBom -Path $remoteScriptLf -Content $body
+    if ($Mode -ne "deploy") {
+        [void](& $SharedInvoke @sshCommon -RemoteCommand "mkdir -p /tmp/um-deploy/$runId" -EvidenceDir (Join-Path $RunDir "ssh-stage") -SkipDestructiveCheck)
+    }
+    & $SharedScp @sshCommon -LocalPath @($remoteScriptLf) -RemoteDir "/tmp/um-deploy/$runId" -EvidenceDir (Join-Path $RunDir "scp-script")
     $reset = $(if ($ResetDatabase) { "yes" } else { "no" })
-    $remoteCommand = "bash <(echo $b64 | base64 -d) $Mode $runId $stableHost $uploadsShare $wwwrootShare $credPath $reset '$legacyRoot' $publicPort $iisSiteDir $mssqlMemMb $memMinMb $recyclePublicPort"
+    $remoteCommand = "bash /tmp/um-deploy/$runId/remote-urban-deploy.sh $Mode $runId $stableHost $uploadsShare $wwwrootShare $credPath $reset '$legacyRoot' $publicPort $iisSiteDir $mssqlMemMb $memMinMb $recyclePublicPort; _rc=`$?; rm -f /tmp/um-deploy/$runId/remote-urban-deploy.sh; rmdir /tmp/um-deploy/$runId 2>/dev/null || true; exit `$_rc"
 
     $probeError = $null
     $result = $null
@@ -317,14 +353,15 @@ try {
     $workersOk = @($nonWorkerKeys | Where-Object { (N "LOG_$($_)_SNAPSHOT_REGISTERED") -ne 0 }).Count -eq 0 -and
         (N "LOG_WORKER_SNAPSHOT_REGISTERED") -ge 1 -and $govSyncOk
     # Project split: each container runs its own service assembly and carries no other service's assembly;
-    # tus only in attachment, Blazor only in admin, the import tool only in worker.
+    # tus only in attachment, Vue SPA index only in admin (and recycle), no Blazor DLL, the import tool only in worker.
     $serviceOf = @{ INGEST = "Ingest"; INGEST_2 = "Ingest"; ATTACHMENT = "Attachment"; REALTIME = "Realtime"; ADMIN = "Admin"; WORKER = "Worker" }
     $splitBad = @($roleKeys | Where-Object {
             $svc = $serviceOf[$_]
             (M "LOG_$($_)_SERVICE") -ne "UrbanManagement.$svc" -or
             (M "ROLE_$($_)_SERVICE_DLLS") -ne "UrbanManagement.$svc" -or
             (M "ROLE_$($_)_TUS_DLL") -ne $(if ($svc -eq "Attachment") { "yes" } else { "no" }) -or
-            (M "ROLE_$($_)_BLAZOR_DLL") -ne $(if ($svc -eq "Admin") { "yes" } else { "no" }) -or
+            (M "ROLE_$($_)_SPA_INDEX") -ne $(if ($svc -eq "Admin") { "yes" } else { "no" }) -or
+            (M "ROLE_$($_)_BLAZOR_DLL") -ne "no" -or
             (M "ROLE_$($_)_IMPORT_TOOL") -ne $(if ($svc -eq "Worker") { "yes" } else { "no" })
         })
     $expectedImages = 0
@@ -332,7 +369,8 @@ try {
     if ($expectedImages -le 0) { $expectedImages = 8 }
     $splitOk = $splitBad.Count -eq 0 -and (N "SERVICE_IMAGES") -eq $expectedImages
     $recycleOk = (M "RECYCLE_LIVE_HTTP") -eq "200" -and
-        ((M "ROLE_RECYCLE_SERVICE_DLLS") -eq "UrbanManagement.Recycle" -or (M "ROLE_RECYCLE_SERVICE_DLLS") -like "*UrbanManagement.Recycle*")
+        ((M "ROLE_RECYCLE_SERVICE_DLLS") -eq "UrbanManagement.Recycle" -or (M "ROLE_RECYCLE_SERVICE_DLLS") -like "*UrbanManagement.Recycle*") -and
+        (M "ROLE_RECYCLE_SPA_INDEX") -eq "yes"
     $backplaneOk = (N "BACKPLANE_CHANNELS") -ge 1
     $smb = @("smb2", "smb3", "cifs")
     $containerOk = @($roleKeys | Where-Object { (M "ROLE_$($_)_UPLOADS_FS") -notin $smb }).Count -eq 0 -and
@@ -363,8 +401,8 @@ try {
         if (-not $workersOk) {
             $rationale += "Workers: snapshot registered $(LogMarks 'SNAPSHOT_REGISTERED'); govsync total=$govSyncTotal nonWorker=$govSyncNonWorker profile=$deployProfile."
         }
-        if (-not $splitOk) { $rationale += "Project split: images=$(M 'SERVICE_IMAGES') expected=$expectedImages; mismatched $($splitBad -join ','); service $(LogMarks 'SERVICE'); dlls $(RoleMarks 'SERVICE_DLLS'); tus $(RoleMarks 'TUS_DLL'); blazor $(RoleMarks 'BLAZOR_DLL'); import $(RoleMarks 'IMPORT_TOOL')." }
-        if (-not $recycleOk) { $rationale += "Recycle: live=$(M 'RECYCLE_LIVE_HTTP') ready=$(M 'RECYCLE_READY_HTTP') state=$(M 'ROLE_RECYCLE_STATE') dlls=$(M 'ROLE_RECYCLE_SERVICE_DLLS') port=$(M 'RECYCLE_PUBLIC_PORT')." }
+        if (-not $splitOk) { $rationale += "Project split: images=$(M 'SERVICE_IMAGES') expected=$expectedImages; mismatched $($splitBad -join ','); service $(LogMarks 'SERVICE'); dlls $(RoleMarks 'SERVICE_DLLS'); tus $(RoleMarks 'TUS_DLL'); spa $(RoleMarks 'SPA_INDEX'); blazor $(RoleMarks 'BLAZOR_DLL'); import $(RoleMarks 'IMPORT_TOOL')." }
+        if (-not $recycleOk) { $rationale += "Recycle: live=$(M 'RECYCLE_LIVE_HTTP') ready=$(M 'RECYCLE_READY_HTTP') state=$(M 'ROLE_RECYCLE_STATE') dlls=$(M 'ROLE_RECYCLE_SERVICE_DLLS') spa=$(M 'ROLE_RECYCLE_SPA_INDEX') port=$(M 'RECYCLE_PUBLIC_PORT')." }
         if (-not $backplaneOk) { $rationale += "SignalR backplane: Redis channels UM:signalr*=$(M 'BACKPLANE_CHANNELS')." }
         if (-not $containerOk) { $rationale += "Container checks: uploads fs $(RoleMarks 'UPLOADS_FS'); host fs=$(M 'UPLOADS_FSTYPE') tus writable=$(M 'CONTAINER_TUS_WRITABLE') secret json=$(M 'CONTAINER_SECRET_JSON')." }
         if (-not $importOk) { $rationale += "Import: $(M 'IMPORT') exit=$(M 'IMPORT_EXIT') result=$(M 'IMPORT_RESULT')." }

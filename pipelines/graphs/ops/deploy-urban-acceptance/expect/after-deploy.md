@@ -26,7 +26,7 @@
 | Migrator | `MIGRATOR_EXIT` = **0**；`LOG_MIGRATOR_MIGRATED` ≥ 1 |
 | 无旧 um-app | `UM_APP_PRESENT` = **0** |
 | Recycle 程序集 | `ROLE_RECYCLE_SERVICE_DLLS` 含 **`UrbanManagement.Recycle`** |
-| 角色程序集边界 | 各角色仅自身服务 DLL；tus 仅 attachment；Blazor 仅 admin；import tool 仅 worker |
+| 角色程序集边界 | 各角色仅自身服务 DLL（排除 Core/Hosting/Telemetry）；tus 仅 attachment；Vue SPA 仅 admin/recycle（无 Blazor DLL）；import tool 仅 worker |
 
 ## 3. 路由与 backplane（gateway）
 

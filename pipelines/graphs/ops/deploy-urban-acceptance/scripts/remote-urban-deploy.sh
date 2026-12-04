@@ -41,6 +41,13 @@ deploy_release() {
   sudo mkdir -p "$RELEASE" && sudo tar -xzf "$STAGE/bundle.tgz" -C "$RELEASE" || fail extract
   sudo install -m 644 "$RELEASE/compose.yaml" "$BASE/compose.yaml"
   sudo install -m 644 "$RELEASE/.env.example" "$BASE/.env.example"
+  if sudo test -f "$RELEASE/otel-collector.yaml"; then
+    if sudo test -d "$BASE/otel-collector.yaml"; then
+      sudo rmdir "$BASE/otel-collector.yaml" 2>/dev/null || fail otel-config-is-dir
+    fi
+    sudo install -m 644 "$RELEASE/otel-collector.yaml" "$BASE/otel-collector.yaml"
+  fi
+  sudo install -d -m 755 "$BASE/updates"
   mark RELEASE "$RELEASE"
 }
 
@@ -82,7 +89,13 @@ EOF
   local auto
   auto="$(systemd-escape -p --suffix=automount "$UPLOADS_MNT")"
   sudo systemctl disable "$auto" >/dev/null 2>&1 || true
-  sudo mount "$UPLOADS_MNT" || fail uploads-mount
+  local cur_fs
+  cur_fs="$(findmnt -n -o FSTYPE --target "$UPLOADS_MNT" 2>/dev/null | tail -n 1 || true)"
+  if [ "$cur_fs" = "cifs" ]; then
+    mark UPLOADS_ALREADY_MOUNTED yes
+  else
+    sudo mount "$UPLOADS_MNT" || fail uploads-mount
+  fi
   if sudo mount --make-rshared "$UPLOADS_MNT"; then
     mark UPLOADS_RSHARED yes
   else
@@ -428,7 +441,10 @@ checks() {
   mark RECYCLE_LIVE_HTTP "${recycle_live:-none}"
   mark RECYCLE_READY_HTTP "${recycle_ready:-none}"
   mark ROLE_RECYCLE_STATE "$(dc ps -a --format '{{.Service}} {{.State}}' 2>/dev/null | awk '$1=="um-recycle"{print $2; exit}')"
-  mark ROLE_RECYCLE_SERVICE_DLLS "$(svc_exec um-recycle 'cd /app && ls UrbanManagement.*.dll 2>/dev/null | sed "s/\.dll$//" | grep -v -x -e UrbanManagement.Core -e UrbanManagement.Hosting | tr "\n" "," | sed "s/,$//"')"
+  mark ROLE_RECYCLE_SERVICE_DLLS "$(svc_exec um-recycle 'cd /app && ls UrbanManagement.*.dll 2>/dev/null | sed "s/\.dll$//" | grep -v -x -e UrbanManagement.Core -e UrbanManagement.Hosting -e UrbanManagement.Telemetry | tr "\n" "," | sed "s/,$//"')"
+  mark ROLE_RECYCLE_SPA_INDEX "$(svc_exec um-recycle 'test -f /app/wwwroot/index.html && echo yes || echo no')"
+  mark OTEL_COLLECTOR_STATE "$(dc ps -a --format '{{.Service}} {{.State}}' 2>/dev/null | awk '$1=="otel-collector"{print $2; exit}')"
+  mark OTEL_DASHBOARD_STATE "$(dc ps -a --format '{{.Service}} {{.State}}' 2>/dev/null | awk '$1=="otel-dashboard"{print $2; exit}')"
   local vm_ip
   vm_ip="$(hostname -I | awk '{print $1}')"
   mark VM_IP "$vm_ip"
@@ -450,8 +466,9 @@ checks() {
     mark "ROLE_${key}_READY" "$(role_http "$svc" GET /health/ready)"
     mark "ROLE_${key}_HUB" "$(role_http "$svc" GET /hubs/devicestatus)"
     mark "ROLE_${key}_UPLOADS_FS" "$(svc_exec "$svc" 'stat -f -c %T /app/Uploads')"
-    mark "ROLE_${key}_SERVICE_DLLS" "$(svc_exec "$svc" 'cd /app && ls UrbanManagement.*.dll | sed "s/\.dll$//" | grep -v -x -e UrbanManagement.Core -e UrbanManagement.Hosting | tr "\n" "," | sed "s/,$//"')"
+    mark "ROLE_${key}_SERVICE_DLLS" "$(svc_exec "$svc" 'cd /app && ls UrbanManagement.*.dll | sed "s/\.dll$//" | grep -v -x -e UrbanManagement.Core -e UrbanManagement.Hosting -e UrbanManagement.Telemetry | tr "\n" "," | sed "s/,$//"')"
     mark "ROLE_${key}_TUS_DLL" "$(svc_exec "$svc" 'test -f /app/tusdotnet.dll && echo yes || echo no')"
+    mark "ROLE_${key}_SPA_INDEX" "$(svc_exec "$svc" 'test -f /app/wwwroot/index.html && echo yes || echo no')"
     mark "ROLE_${key}_BLAZOR_DLL" "$(svc_exec "$svc" 'test -f /app/Volo.Abp.AspNetCore.Components.Server.dll && echo yes || echo no')"
     mark "ROLE_${key}_IMPORT_TOOL" "$(svc_exec "$svc" 'test -f /app/tools/import/UrbanManagement.DataImport.dll && echo yes || echo no')"
   done
@@ -516,6 +533,7 @@ case "$MODE" in
     check_mount || fail uploads-mount
     deploy_config
     deploy_env
+    env_set UM_PUBLIC_PORT "$PUBLIC_PORT"
     env_set UM_MSSQL_MEMORY_LIMIT_MB "$MSSQL_MEM_MB"
     env_set UM_UPLOADS_HOST_PATH "$UPLOADS_MNT"
     env_set UM_RECYCLE_PUBLIC_PORT "$RECYCLE_PUBLIC_PORT"

@@ -1,0 +1,88 @@
+id: "publish-urban-ota-191"
+created: "2026-12-03"
+graph:
+  product: urban
+  domain: ops
+  family: ingest
+  goal: ops-publish-urban-ota-191
+  status: active
+environment: local
+stopOnError: true
+secretsRef: secrets.local.yaml
+sockets:
+  start: urban-ota-source-ready
+  end: prod-191-ota-feed-verified
+cook: new-object
+
+target:
+  identityRel: .local/.ssh/docker-linux-ed25519
+  identityFileName: docker-linux-ed25519
+  defaultPort: 2222
+  materialClientRepoRel: repos/MaterialClient
+  packScriptRel: repos/MaterialClient/scripts/pack-urban-ota.ps1
+  defaultReleaseDirRel: repos/MaterialClient/.build-verify/urban-releases-191
+  gatewayBaseUrl: http://191.12.234.212:5233
+  remoteUpdatesRoot: /opt/urbanmanagement/updates
+  feedRelativePath: /updates/urban
+  subFolderName: urban
+
+prerequisites:
+  - .NET 10 SDK, Velopack CLI (vpk), and Inno Setup 6 (optional for wrapper installer) on this machine
+  - OpenSSH client (ssh/scp) and .local/.ssh/docker-linux-ed25519
+  - secrets.local.yaml (or fallback ../deploy-urban-acceptance/secrets.local.yaml) with host, user, port, identityPassphrase
+
+steps:
+  - id: bind-config
+    name: Validate mode, version, and SSH config; create runs/<ts>/
+  - id: pack
+    name: Run pack-urban-ota.ps1 to emit Velopack artifacts and Inno Setup installer
+  - id: upload
+    name: SCP release artifacts to 191 staging dir and install to /opt/urbanmanagement/updates/urban/ (upload -Apply only)
+  - id: verify
+    name: Direct no-proxy GET http://191.12.234.212:5233/updates/urban/releases.win.json and RELEASES; assert 200, no-cache, and target version
+  - id: report
+    name: Write summary.json and report.md under runs/<ts>/; P3 stays pending
+
+expect:
+  - id: reachable-or-packed
+    level: P0
+    description: Local pack succeeded or SSH reachable for upload
+  - id: artifacts-uploaded
+    level: P1
+    description: Release files installed into 191 /opt/urbanmanagement/updates/urban/
+  - id: feed-verified
+    level: P2
+    description: GET http://191.12.234.212:5233/updates/urban/releases.win.json and RELEASES return 200 with no-cache and target version
+  - id: user-ack
+    level: P3
+    description: User-only
+
+capture:
+  prepare: { required: true, sink: prepare/ }
+  scp: { required: false, sink: scp/ }
+  ssh: { required: false, sink: ssh/ }
+  summary: { required: true, sink: summary.json }
+  report: { required: true, sink: report.md }
+
+humanGates:
+  - missing-secrets
+  - upload-approval
+  - acceptance
+
+failurePolicy:
+  retries: 0
+  stopOnError: true
+
+adapters:
+  ssh:
+    mode: script-invoke
+    script: ../../../_shared/ops/ssh/Invoke-SshRemote.ps1
+    experimental: true
+  scp:
+    mode: script-invoke
+    script: ../../../_shared/ops/ssh/Copy-ScpToRemote.ps1
+    experimental: true
+  cook:
+    mode: script-invoke
+    script: scripts/Invoke-PublishUrbanOta191.ps1
+    experimental: true
