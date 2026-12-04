@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-04
+effort:
+  tier: M
+  tokens_estimate: "25万-40万"
+  notes: "跨 MaterialClient 与 UrbanManagement 双仓，复用 2.0 SignalR + HTTP 回调链路，无数据库变更"
