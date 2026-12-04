@@ -16,3 +16,10 @@ Status: **agent-analyzed**（P0–P2 由 Agent 在 cook 中写出）
 | Recycle `5234` | `recycleLive` / `recyclePublicPort` |
 | 镜像数 | markers `SERVICE_IMAGES` = 8 |
 | P3（用户采纳） | pending |
+
+## Admin 增量发布
+
+- P0 要求正式 VM 可达。
+- P1 要求 Admin 已按目标镜像启用。
+- P2 要求新容器文件 SHA-256 与本机相同，其他容器的 ID 和启动时间均一致，正式口 5233 和 5234 健康检查均返回 200。
+- P3 由用户采纳。

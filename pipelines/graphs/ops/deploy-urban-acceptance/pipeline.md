@@ -68,6 +68,16 @@ powershell -ExecutionPolicy Bypass -File $s -Mode verify -SkipConfirm
 
 或：`/run-pipeline ops/deploy-urban-acceptance`
 
+## Admin 增量发布
+
+Admin 或仅由 Admin 加载的 Core API 改动可走以下入口。需要数据库迁移、网关路由配置或其他服务变更时使用整栈入口。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pipelines/graphs/ops/deploy-urban-acceptance/scripts/Invoke-DeployUrbanAdmin.ps1 -Apply
+```
+
+此入口从已推送的 UrbanManagement `main` 构建 Vue 和 Admin 程序集，只上传 Admin 构建上下文。远端复用当前生产 Compose 配置，仅重建 `um-admin`。激活过程中保存上一版本镜像，远端检查失败时只回滚 Admin。检查记录其他容器的 ID 与启动时间、Admin 前端入口文件的 SHA-256，以及 191 的 5233 和 5234 健康端点。Run 结果写入 `runs/<run>/summary.json`。
+
 ## 结果规则（写死在 cook）
 
 | 证据 | result |

@@ -46,4 +46,11 @@ invariants:
   - CONFIG_SOURCE=local after cutover (IIS wwwroot share unreadable) is expected and not a fail by itself
   - temporary .batch identity is deleted after cook
   - Pipeline result is not product APPROVED
+adminOnly:
+  invoke: scripts/Invoke-DeployUrbanAdmin.ps1 -Apply
+  target: 191 production
+  rebuilds: UrbanManagement.Admin
+  composeService: um-admin
+  checks: [admin-ready, admin-asset-sha256, other-container-identities-and-start-times, external-ready, recycle-live]
+  rollback: retag and recreate only um-admin using the previous image if remote activation checks fail
 acceptance: P0-P3
