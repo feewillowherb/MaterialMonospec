@@ -9,7 +9,7 @@ TBD - created by archiving change enhance-device-health-and-camera-polling. Upda
 
 #### Scenario: 摄像头定时巡检与多路明细聚合
 - **WHEN** 定时巡检周期到达且客户端配置了多路摄像头
-- **THEN** 系统 SHALL 逐路调用 `IHikvisionService.IsOnline` 探测连通性
+- **THEN** 系统 SHALL 逐路调用 `IHikvisionService.ProbeOnline` 探测连通性并获取结构化探测结果
 - **AND** 若全部在线则聚合状态为 `Online`，部分在线为 `Degraded`，全部离线为 `Offline`
 - **AND** 系统 SHALL 在 `AdditionalData` 中以结构化 JSON 携带 `onlineCount`、`totalCount` 与每路 `name`、`endpoint`、`isOnline`、`detail`
 
@@ -37,7 +37,7 @@ TBD - created by archiving change enhance-device-health-and-camera-polling. Upda
 
 ### Requirement: 外设运行态最后错误有界内存记录与截断上报
 
-客户端 SHALL 在进程内存中有界地维护各外设端点的最后一次运行态错误，且不得将该错误写入 SQLite 设备配置（`SettingsEntity`）或配置快照（`ClientConfigSnapshotPayload`）。
+客户端 SHALL 在进程内存中有界地维护各外设端点的最后一次运行态错误，且不得将该错误写入 SQLite 设备配置（`SettingsEntity`）或配置快照（`ClientConfigSnapshotPayload`）。当底层探活或登录返回具体错误码与原因时，客户端 SHALL 透传具体错误而非覆盖为泛化离线文案。
 
 #### Scenario: 超过长度上限时静默截断且使用本地时间
 - **WHEN** 外设探活或运行期记录错误，且错误消息超过 256 个字符或错误代码超过 64 个字符
@@ -53,4 +53,18 @@ TBD - created by archiving change enhance-device-health-and-camera-polling. Upda
 - **WHEN** 客户端上报设备健康快照（即时 `UploadStatus` 或周期性 `ClientHeartbeatPayload.Devices`）
 - **THEN** `DeviceEndpointHealthItem` SHALL 在 `AdditionalData` JSON 中携带可选的 `lastError`、`lastErrorCode` 与 `lastErrorAt` 字段
 - **AND** 服务端 `DeviceHealthDetailParser` 与 `ProjectIpcStatusAggregator` SHALL 兼容解析上述字段，并对未上报该字段的旧客户端保持向后兼容
+
+#### Scenario: 海康 LPR 与摄像头登录失败时透传具体 SDK 错误码与原因
+- **WHEN** 定时巡检探测海康 LPR 或海康摄像头且底层会话登录失败（例如 `HikvisionLoginSessionStore.Acquire` 返回 `ErrorCode=1`、`Message="Login failed ErrorCode=1"`）
+- **THEN** `DeviceHealthProbeService` SHALL 将具体错误码（格式为 `HIK_<ErrorCode>`，如 `HIK_1`）与包含具体原因的错误消息（如 `用户名或密码错误 (Login failed ErrorCode=1)`）写入 `IDeviceRuntimeErrorStore`
+- **AND** `DeviceEndpointHealthItem` 的 `detail`、`lastError` 与 `lastErrorCode` SHALL 携带该具体错误，不得覆盖为泛化的 `LPR_OFFLINE` / `车牌识别设备离线` 或 `CAMERA_OFFLINE` / `摄像头离线或登录失败`
+
+#### Scenario: 底层未提供具体错误时回退为默认离线文案
+- **WHEN** LPR（如 Vzvision、华夏智信）或摄像头离线，且底层探测结果未提供具体 `ErrorCode` 或 `ErrorMessage`
+- **THEN** 系统 SHALL 回退为默认错误码与描述（LPR 为 `LPR_OFFLINE` / `车牌识别设备离线`，摄像头为 `CAMERA_OFFLINE` / `摄像头离线或登录失败`）
+
+#### Scenario: LPR 单路配置无效或探测异常不中断其余设备巡检
+- **WHEN** 多路 LPR 配置中存在端口无效、IP 为空或单路探测抛出异常的设备
+- **THEN** 系统 SHALL 为该路设备记录具体错误码（如 `LPR_CONFIG_INVALID` 或 `LPR_PROBE_EXCEPTION`）与原因
+- **AND** 同批次其余 LPR 设备的巡检与健康快照上报 SHALL 正常完成
 

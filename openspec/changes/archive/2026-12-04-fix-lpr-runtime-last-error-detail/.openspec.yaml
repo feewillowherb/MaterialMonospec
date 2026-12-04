@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-04
+effort:
+  tier: S
+  tokens_estimate: "5万-15万"
+  notes: "Single-repo MaterialClient fix; UrbanManagement already renders dynamic lastError/lastErrorCode/detail."
