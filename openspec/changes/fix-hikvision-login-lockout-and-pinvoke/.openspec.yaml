@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-07
+effort:
+  tier: S
+  tokens_estimate: "5万-15万"
+  notes: "Single repo (MaterialClient.Common + unit tests), focused Hikvision SDK P/Invoke and session/retry hardening"
