@@ -1,0 +1,52 @@
+id: hikvision-listen-upload-cfg-probe
+created: "2026-12-10"
+graph:
+  product: materialclient
+  domain: materialclient
+  family: probe
+  goal: hikvision-listen-upload-cfg-probe
+  status: active
+environment: local
+stopOnError: true
+secretsRef: secrets.local.yaml
+sockets:
+  start: endpoint-idle
+  end: probe-recorded
+cook: new-object
+
+target:
+  deviceHost: from-secrets
+  notes: >
+    FEV probe: login to Hikvision LPR/IPC, GET NET_DVR_NETCFG_V30 alarm host and
+    NET_ITS_UPLOAD_CFG remote hosts; optional -Apply SET to listenHost:listenPort.
+  sdkRel: repos/MaterialClient/src/MaterialClient.Common/HCNetSDK
+  designRef: docs/2026-09-16-mc-hikvision-login-session-issues/01-现状与证据.md
+
+steps:
+  - id: prepare
+    name: Resolve secrets, native SDK PATH, run dir
+  - id: get
+    name: Login + GetDVRConfig NETCFG_V30 + ITS_UPLOAD_CFG
+  - id: set
+    name: Optional Apply SetDVRConfig alarm/upload host to listenHost:listenPort
+    when: apply
+  - id: verify
+    name: Re-Get after Apply and compare
+
+capture:
+  - summary.json
+  - report.md
+  - before.json
+  - after.json
+
+expect:
+  - description: Login succeeds
+  - description: At least one of NETCFG_V30 / ITS_UPLOAD_CFG Get returns true (device capability)
+  - description: With -Apply, Set succeeds for chosen path and re-Get shows listenHost:listenPort
+
+humanGates:
+  - missing-secrets
+  - apply-writes-device-config
+failurePolicy:
+  retries: 0
+  stopOnError: true

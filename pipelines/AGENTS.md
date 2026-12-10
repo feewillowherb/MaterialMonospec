@@ -261,6 +261,7 @@ pnpm exec tsx ./graphs/<domain>/<slug>/scripts/<tool>.ts
 | fev-solidwaste-ten-weighing-cycles | probe | `graphs/materialclient/fev-solidwaste-ten-weighing-cycles/` | active |
 | fev-solidwaste-extreme-condition | probe | `graphs/materialclient/fev-solidwaste-extreme-condition/` | active |
 | fev-standard-weigh-waybill | probe | `graphs/materialclient/fev-standard-weigh-waybill/` | active |
+| hikvision-listen-upload-cfg-probe | probe | `graphs/materialclient/hikvision-listen-upload-cfg-probe/` | active |
 | fev-recycle-weigh-cycle | probe | `graphs/materialclient/fev-recycle-weigh-cycle/` | active |
 | ops-ssh-agent | probe | `graphs/ops/ssh-agent/` | active |
 | ops-fev-u1-host | probe | `graphs/ops/fev-u1-host/` | active |

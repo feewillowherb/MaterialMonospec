@@ -1,0 +1,21 @@
+id: hikvision-listen-upload-cfg-probe
+goal: hikvision-listen-upload-cfg-probe
+family: probe
+runtime: net10.0-experimental
+inputs:
+  - secrets.local.yaml (deviceHost, user, password, listenHost?, listenPort)
+  - native HCNetSDK under repos/MaterialClient/.../HCNetSDK
+outputs:
+  - runs/<runId>/summary.json
+  - runs/<runId>/before.json
+  - runs/<runId>/after.json (when Apply)
+  - runs/<runId>/report.md
+invariants:
+  - default mode is read-only Get
+  - Set requires -Apply human gate
+  - password never written to evidence files
+  - no ProjectReference to repos product projects
+passWhen:
+  - loginOk == true
+  - netcfgGetOk || itsUploadGetOk
+  - if apply: setOk && verifyMatchesListenTarget

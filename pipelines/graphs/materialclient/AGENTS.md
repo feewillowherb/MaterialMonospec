@@ -27,5 +27,6 @@ MaterialClient（Avalonia 称重桌面）相关验收 Graph。
 | `fev-urban-weighing-cycles` | probe | `urban-weighing-cycles-sqlite-busy`（BUSY FEV；纯灌注见 `urban/urban-weighing-cycles-seed`） |
 | `fev-solidwaste-extreme-condition` | probe | `fev-solidwaste-extreme-condition` |
 | `fev-standard-weigh-waybill` | probe | `fev-standard-weigh-waybill` |
+| `hikvision-listen-upload-cfg-probe` | probe | `hikvision-listen-upload-cfg-probe` |
 
 新 Graph：**MUST** 落在本目录下独立 slug；**MUST NOT** 与已有 `goal` 并存第二个 `active`。
