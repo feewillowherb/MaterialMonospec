@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-10
+effort:
+  tier: M
+  tokens_estimate: "15万-30万"
+  notes: "跨 MaterialClient 与 UrbanManagement 两个子仓，心跳增量可选字段 + Windows COM 只读探测 + Vue 悬停文案"
