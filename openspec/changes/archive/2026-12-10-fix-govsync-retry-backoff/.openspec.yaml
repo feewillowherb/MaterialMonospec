@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-10
+effort:
+  tier: S
+  tokens_estimate: "5万-15万"
+  notes: "单仓 UrbanManagement，修复三个 GovSyncManager 异常直满与无退避缺陷 + 单元测试"
