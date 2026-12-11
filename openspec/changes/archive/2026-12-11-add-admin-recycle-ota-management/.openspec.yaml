@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-11
+effort:
+  tier: S
+  tokens_estimate: "10万-20万"
+  notes: "单仓 UrbanManagement（Admin 后端目录参数化、防跨产品错推校验、Admin Vue 产品 Tab）"
