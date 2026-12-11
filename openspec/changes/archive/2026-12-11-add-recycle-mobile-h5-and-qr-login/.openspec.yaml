@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-11
+effort:
+  tier: M
+  tokens_estimate: "30万-60万"
+  notes: "单仓 UrbanManagement（Recycle 后端 + Vue 客户端）；含一次性扫码登录、多图收货凭证与移动端独立视图"

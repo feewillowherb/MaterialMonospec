@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Recycle 手机浏览器 H5 布局 Demo（免小程序 · 扫码登录）</title>
+  <style>
+    :root {
+      --primary: #1e88e5;
+      --primary-dark: #1565c0;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --sub: #64748b;
+      --muted: #94a3b8;
+      --border: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-fg: #15803d;
+      --blue-bg: #e0f2fe;
+      --blue-fg: #0369a1;
+      --amber-bg: #fef3c7;
+      --amber-fg: #b45309;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #e8eef6;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Desktop Showcase Wrapper */
+    .workspace {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      padding: 24px 20px 40px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Left PC QR Panel */
+    .pc-panel {
+      width: 340px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #d5e0ee;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .pc-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pc-header .tag {
+      font-size: 11px;
+      background: #334155;
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .pc-body { padding: 18px; }
+    .pc-title { font-size: 16px; font-weight: 700; text-align: center; margin: 0 0 4px; }
+    .pc-sub { font-size: 12px; color: var(--sub); text-align: center; margin: 0 0 14px; }
+
+    .qr-box {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 12px;
+      padding: 12px;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      background: #fff;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box.expired svg { opacity: 0.18; }
+    .qr-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: rgba(255,255,255,0.85);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      gap: 6px;
+    }
+    .qr-box.expired .qr-overlay { display: flex; }
+
+    .qr-timer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--blue-fg);
+      background: var(--blue-bg);
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .pc-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pc-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pc-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); grid-column: span 2; font-size: 13px; }
+    .pc-btn.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .pc-btn:hover { filter: brightness(0.97); }
+
+    .pc-notes {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--sub);
+    }
+    .pc-notes strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+    /* Right Mobile Shell */
+    .phone-frame {
+      width: 390px;
+      height: 820px;
+      background: var(--bg);
+      border-radius: 36px;
+      border: 10px solid #1e293b;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Mobile App Header */
+    .app-bar {
+      height: 50px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      padding: 0 44px;
+    }
+    .app-bar-title { font-size: 16px; font-weight: 700; }
+    .app-bar-back {
+      position: absolute;
+      left: 8px;
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .app-bar-back.hidden { display: none; }
+
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      padding-bottom: 24px;
+    }
+
+    /* Bottom TabBar */
+    .tab-bar {
+      height: 58px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-shrink: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .tab-bar.hidden { display: none; }
+    .tab-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .tab-item.active { color: var(--primary); font-weight: 700; }
+    .tab-icon { font-size: 18px; line-height: 1; }
+
+    /* Common UI Elements */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .banner {
+      background: linear-gradient(135deg, #1e88e5, #1565c0);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .banner h2 { margin: 0 0 4px; font-size: 16px; }
+    .banner p { margin: 0; font-size: 12px; opacity: 0.9; }
+    .pill-live {
+      font-size: 11px;
+      background: rgba(255,255,255,0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .notice-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .grid-menu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .menu-tile {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease;
+    }
+    .menu-tile:active { transform: scale(0.98); }
+    .menu-tile.disabled {
+      background: #f8fafc;
+      border-style: dashed;
+      cursor: default;
+      opacity: 0.72;
+    }
+    .menu-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .menu-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .menu-desc { font-size: 11px; color: var(--sub); }
+    .badge-count {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--sub);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--blue-bg); color: var(--blue-fg); border-color: #93c5fd; }
+    .chip.warn.active { background: var(--amber-bg); color: var(--amber-fg); border-color: #fcd34d; }
+
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .plate { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .st-pending { background: var(--blue-bg); color: var(--blue-fg); }
+    .st-tare { background: var(--amber-bg); color: var(--amber-fg); }
+    .st-done { background: var(--green-bg); color: var(--green-fg); }
+    .st-off { background: #f1f5f9; color: #64748b; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 10px;
+    }
+    .meta-grid .strong { color: var(--text); font-weight: 700; }
+    .meta-grid .net { color: #ea580c; font-weight: 800; font-size: 13px; }
+    .meta-full { grid-column: span 2; }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    .thumb {
+      width: 78px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--sub);
+      overflow: hidden;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fca5a5; }
+    .btn-block { width: 100%; padding: 13px; font-size: 15px; margin-top: 8px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Form */
+    .field { margin-bottom: 13px; position: relative; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .req { color: var(--danger); margin-right: 2px; }
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+    }
+    .input[readonly] { background: #f8fafc; color: #475569; }
+    .dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      z-index: 30;
+      max-height: 190px;
+      overflow-y: auto;
+      display: none;
+    }
+    .dropdown.open { display: block; }
+    .drop-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .drop-item:hover { background: #f0f9ff; }
+    .drop-sub { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: 8px; }
+
+    /* Photo Uploader */
+    .photo-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .photo-tile {
+      width: 88px;
+      height: 88px;
+      border-radius: 10px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--sub);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-ok {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(21, 128, 61, 0.85);
+      color: #fff;
+      font-size: 10px;
+      text-align: center;
+      padding: 2px 0;
+    }
+    .photo-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    /* Floating Action Button */
+    .fab {
+      position: absolute;
+      right: 16px;
+      bottom: 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(30, 136, 229, 0.35);
+      cursor: pointer;
+    }
+
+    /* ActionSheet & Modal inside Phone */
+    .sheet-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%;
+      background: #f1f5f9;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+    }
+    .sheet-btn {
+      width: 100%;
+      border: none;
+      background: #fff;
+      padding: 15px;
+      font-size: 15px;
+      color: var(--text);
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .sheet-btn.cancel { margin-top: 8px; color: var(--sub); font-weight: 600; }
+
+    .modal-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      max-height: 80%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 80;
+      display: none;
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    .auth-gate {
+      text-align: center;
+      padding: 48px 20px;
+    }
+    .auth-gate .icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--blue-bg);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 16px;
+    }
+
+    /* Mobile Fullscreen Responsive */
+    @media (max-width: 820px) {
+      body { background: var(--bg); }
+      .workspace { padding: 0; display: block; }
+      .pc-panel { display: none; }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <!-- Left: PC Web QR Authorization Simulator -->
+    <aside class="pc-panel">
+      <div class="pc-header">
+        <span>PC Web 端 · 扫码作业授权</span>
+        <span class="tag">UrbanManagement.Recycle</span>
+      </div>
+      <div class="pc-body">
+        <p class="pc-title">手机浏览器免密扫码登录</p>
+        <p class="pc-sub">当前已登录项目：浙江坤舆生态科技有限公司</p>
+
+        <div class="qr-box" id="qrBox">
+          <svg viewBox="0 0 120 120" width="146" height="146" aria-label="授权二维码">
+            <rect x="4" y="4" width="32" height="32" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect x="13" y="13" width="14" height="14" fill="#0f172a"/>
+            <rect x="84" y="4" width="32" height="32" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect x="93" y="13" width="14" height="14" fill="#0f172a"/>
+            <rect x="4" y="84" width="32" height="32" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect x="13" y="93" width="14" height="14" fill="#0f172a"/>
+            <rect x="46" y="6" width="10" height="10" fill="#0f172a"/>
+            <rect x="64" y="6" width="12" height="10" fill="#0f172a"/>
+            <rect x="46" y="24" width="18" height="10" fill="#0f172a"/>
+            <rect x="70" y="24" width="8" height="18" fill="#0f172a"/>
+            <rect x="8" y="46" width="16" height="10" fill="#0f172a"/>
+            <rect x="30" y="46" width="12" height="16" fill="#0f172a"/>
+            <rect x="50" y="48" width="20" height="20" rx="4" fill="#1e88e5"/>
+            <rect x="78" y="46" width="14" height="10" fill="#0f172a"/>
+            <rect x="98" y="46" width="16" height="14" fill="#0f172a"/>
+            <rect x="8" y="64" width="12" height="12" fill="#0f172a"/>
+            <rect x="46" y="74" width="14" height="10" fill="#0f172a"/>
+            <rect x="68" y="74" width="22" height="12" fill="#0f172a"/>
+            <rect x="98" y="74" width="16" height="10" fill="#0f172a"/>
+            <rect x="46" y="92" width="12" height="22" fill="#0f172a"/>
+            <rect x="66" y="94" width="16" height="18" fill="#0f172a"/>
+            <rect x="92" y="92" width="22" height="12" fill="#0f172a"/>
+          </svg>
+          <div class="qr-overlay">
+            <span>二维码已失效</span>
+            <button class="btn btn-primary btn-sm" onclick="refreshQr()">点击刷新</button>
+          </div>
+        </div>
+
+        <div class="qr-timer" id="qrTimer">有效倒计时：03:00 · 一次性 Ticket</div>
+
+        <div class="pc-actions">
+          <button class="pc-btn primary" onclick="simulateScanLogin()">模拟手机扫码打开浏览器</button>
+          <button class="pc-btn" style="grid-column:span 2" onclick="refreshQr()">刷新二维码</button>
+        </div>
+
+        <div class="pc-notes">
+          <strong>本 Demo 验证要点</strong>
+          1. <b>免小程序</b>：纯手机浏览器 H5，支持拍照/相册与 Canvas 压缩+时间水印。<br/>
+          2. <b>流程对齐自动过磅</b>：移除手动「出货打卡」，保留「卸货确认 / 车运清单 / 车辆管理」。<br/>
+          3. <b>异常兜底</b>：待卸货列表含「未识别车牌（待补皮重）」样例，可在卸货登记页搜索启用车辆补选车牌并自动重算净重。
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: Interactive Mobile Browser Shell -->
+    <main class="phone-frame">
+      <header class="app-bar">
+        <button class="app-bar-back hidden" id="backBtn" onclick="goBack()">‹</button>
+        <div class="app-bar-title" id="appTitle">主页</div>
+      </header>
+
+      <div class="app-content" id="appContent"></div>
+
+      <nav class="tab-bar" id="tabBar">
+        <button class="tab-item active" id="tabHome" onclick="navigate('home')">
+          <span class="tab-icon">⊞</span>
+          <span>主页</span>
+        </button>
+        <button class="tab-item" id="tabProfile" onclick="navigate('profile')">
+          <span class="tab-icon">☺</span>
+          <span>个人中心</span>
+        </button>
+      </nav>
+
+      <!-- Bottom ActionSheet for Photo -->
+      <div class="sheet-mask" id="photoSheet" onclick="if(event.target===this) closePhotoSheet()">
+        <div class="sheet">
+          <button class="sheet-btn" onclick="triggerFileInput(true)">拍照（自动加时间水印并压缩）</button>
+          <button class="sheet-btn" onclick="triggerFileInput(false)">从相册选择</button>
+          <button class="sheet-btn" style="color:var(--primary);font-weight:700" onclick="addSampleWatermarkPhoto()">使用模拟现场卸货照（免选文件体验）</button>
+          <button class="sheet-btn cancel" onclick="closePhotoSheet()">取消</button>
+        </div>
+      </div>
+
+      <!-- Modal for Plate Replacement -->
+      <div class="modal-mask" id="plateModal" onclick="if(event.target===this) closePlateModal()">
+        <div class="modal-card">
+          <div class="row-head">
+            <strong style="font-size:15px">选择项目已启用车辆</strong>
+            <button class="btn btn-sm" onclick="closePlateModal()">✕</button>
+          </div>
+          <input class="search-box" id="plateSearchInput" placeholder="输入车牌关键字搜索启用车辆..." oninput="renderPlateOptions()" />
+          <div id="plateOptionsList" style="overflow-y:auto;flex:1"></div>
+        </div>
+      </div>
+
+      <input type="file" id="hiddenCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageFile(event)" />
+      <input type="file" id="hiddenAlbumInput" accept="image/*" style="display:none" onchange="handleImageFile(event)" />
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script>
+    // ---------- Sample Data aligned with UrbanManagement.Recycle ----------
+    const state = {
+      authenticated: true,
+      sessionInfo: {
+        projectName: "浙江坤舆生态科技有限公司",
+        issuer: "张工（PC 扫码授权）",
+        loginTime: formatNow(),
+        expiresText: "沿用萧山资源化利用网页端会话有效期"
+      },
+      route: "home",
+      history: [],
+      pendingFilter: "all",
+      pendingQuery: "",
+      doneQuery: "",
+      vehicleQuery: "",
+      vehicleSort: "newest",
+      currentTransportId: null,
+      editingVehicleId: null,
+      unloadDraft: null,
+      vehicles: [
+        { id: "v1", plateNo: "浙D32119", tareKg: 18500, carrier: "李文峰", phone: "18538815735", enabled: true, createdAt: "2026-12-01 09:20" },
+        { id: "v2", plateNo: "浙DQ4158", tareKg: 18500, carrier: "王串", phone: "15537085699", enabled: true, createdAt: "2026-11-28 14:10" },
+        { id: "v3", plateNo: "浙DF8665", tareKg: 18450.5, carrier: "张坤", phone: "15255893678", enabled: true, createdAt: "2026-11-26 11:05" },
+        { id: "v4", plateNo: "浙DR6056", tareKg: 18200, carrier: "赵明", phone: "13957512233", enabled: true, createdAt: "2026-11-22 16:40" },
+        { id: "v5", plateNo: "浙DE5145", tareKg: 18400, carrier: "杨勇", phone: "13568053332", enabled: false, createdAt: "2026-11-10 08:30" }
+      ],
+      contracts: [
+        {
+          id: "c1",
+          buyer: "绍兴市柯桥区马鞍街道永久村集体经济组织",
+          contractNo: "ky2026-0001",
+          address: "绍兴市柯桥区马鞍街道废弃宅基地",
+          materials: [{ id: "m1", name: "再生填料" }, { id: "m2", name: "再生水稳骨料" }]
+        },
+        {
+          id: "c2",
+          buyer: "绍兴砌成建材有限公司",
+          contractNo: "ky2026-0008",
+          address: "绍兴滨海工业区绍兴砌成建材有限公司厂区内",
+          materials: [{ id: "m1", name: "再生填料" }]
+        },
+        {
+          id: "c3",
+          buyer: "绍兴市柯桥区汇鑫基础工程有限公司",
+          contractNo: "ky2026-0012",
+          address: "柯桥区齐贤街道道路路基标段",
+          materials: [{ id: "m3", name: "再生级配碎石" }]
+        },
+        {
+          id: "c4",
+          buyer: "绍兴市柯桥区汇鑫基础工程有限公司",
+          contractNo: "ky2026-0019",
+          address: "柯桥区安昌街道配套回填工程",
+          materials: [{ id: "m1", name: "再生填料" }]
+        }
+      ],
+      transports: [
+        {
+          id: "t1",
+          plateNo: "浙D32119",
+          carrier: "李文峰",
+          phone: "18538815735",
+          grossKg: 65790,
+          tareKg: 18500,
+          netKg: 47290,
+          weighedAt: "2026-12-11 08:30:05",
+          weighPhotoLabel: "地磅自动抓拍 · 浙D32119",
+          contractId: null,
+          contractNo: "",
+          buyer: "",
+          materialName: "",
+          unloadPoint: "",
+          receivingTime: "",
+          receivePhotos: []
+        },
+        {
+          id: "t2",
+          plateNo: "",
+          carrier: "",
+          phone: "",
+          grossKg: 52100,
+          tareKg: null,
+          netKg: null,
+          weighedAt: "2026-12-11 08:46:21",
+          weighPhotoLabel: "地磅抓拍（LPR未识别）",
+          contractId: null,
+          contractNo: "",
+          buyer: "",
+          materialName: "",
+          unloadPoint: "",
+          receivingTime: "",
+          receivePhotos: []
+        },
+        {
+          id: "t3",
+          plateNo: "浙DR8733",
+          carrier: "董庆豪",
+          phone: "17620056171",
+          grossKg: 65620,
+          tareKg: 18500,
+          netKg: 47120,
+          weighedAt: "2026-12-11 07:33:49",
+          weighPhotoLabel: "地磅自动抓拍 · 浙DR8733",
+          contractId: "c2",
+          contractNo: "ky2026-0008",
+          buyer: "绍兴砌成建材有限公司",
+          materialName: "再生填料",
+          unloadPoint: "绍兴滨海工业区绍兴砌成建材有限公司厂区内",
+          receivingTime: "2026-12-11 08:36:23",
+          receivePhotos: []
+        }
+      ]
+    };
+
+    // Generate placeholder truck photo via Canvas
+    function makeTruckDataUrl(label, bgColor, stamp) {
+      const c = document.createElement("canvas");
+      c.width = 480; c.height = 320;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bgColor || "#334155";
+      ctx.fillRect(0, 0, 480, 320);
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(0, 210, 480, 110);
+      // Simple truck cab & bed
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(70, 100, 120, 115);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(85, 115, 70, 40);
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(195, 85, 215, 130);
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(130, 220, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(335, 220, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(0, 272, 480, 48);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(label, 14, 294);
+      ctx.font = "13px monospace";
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(stamp || formatNow(), 14, 312);
+      return c.toDataURL("image/jpeg", 0.85);
+    }
+
+    // Initialize sample photos
+    state.transports.forEach(t => {
+      t.weighPhotoUrl = makeTruckDataUrl(t.weighPhotoLabel, "#1e293b", t.weighedAt);
+      if (t.receivingTime) {
+        t.receivePhotos = [makeTruckDataUrl("卸货区现场照片 · " + t.plateNo, "#14532d", t.receivingTime)];
+      }
+    });
+
+    function kgToTonStr(kg) {
+      if (kg === null || kg === undefined) return "—";
+      return String(Number((kg / 1000).toFixed(6)));
+    }
+    function formatNow() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+    function getStatus(t) {
+      if (t.tareKg === null || t.tareKg === undefined) return { text: "待补皮重", cls: "st-tare", code: "tare" };
+      if (!t.receivingTime) return { text: "待收货", cls: "st-pending", code: "pending" };
+      return { text: "已收货", cls: "st-done", code: "done" };
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // ---------- PC QR Countdown Simulator ----------
+    let qrSeconds = 180;
+    setInterval(() => {
+      if (qrSeconds > 0) {
+        qrSeconds--;
+        const m = String(Math.floor(qrSeconds / 60)).padStart(2, "0");
+        const s = String(qrSeconds % 60).padStart(2, "0");
+        document.getElementById("qrTimer").textContent = `有效倒计时：${m}:${s} · 一次性 Ticket`;
+        if (qrSeconds === 0) document.getElementById("qrBox").classList.add("expired");
+      }
+    }, 1000);
+
+    function refreshQr() {
+      qrSeconds = 180;
+      document.getElementById("qrBox").classList.remove("expired");
+      document.getElementById("qrTimer").textContent = "有效倒计时：03:00 · 一次性 Ticket";
+      showToast("PC 端已生成新的一次性二维码");
+    }
+    function simulateScanLogin() {
+      if (qrSeconds <= 0) {
+        showToast("二维码已过期，请先刷新");
+        return;
+      }
+      state.authenticated = true;
+      state.sessionInfo.loginTime = formatNow();
+      state.history = [];
+      navigate("home");
+      showToast("扫码认证成功，已写入移动端会话 Cookie");
+      // Ticket consumed once -> refresh visually
+      qrSeconds = 0;
+      document.getElementById("qrBox").classList.add("expired");
+      document.getElementById("qrTimer").textContent = "Ticket 已消费（防重放）";
+    }
+    function logoutMobile() {
+      state.authenticated = false;
+      state.history = [];
+      render();
+      showToast("已退出登录，可密码登录或重新扫码");
+    }
+    function mobilePasswordLogin() {
+      const u = (document.getElementById("mLoginUser")?.value || "").trim();
+      const p = (document.getElementById("mLoginPass")?.value || "").trim();
+      if (!u || !p) return showToast("请输入用户名和密码");
+      state.authenticated = true;
+      state.sessionInfo.issuer = `${u}（手机密码登录）`;
+      state.sessionInfo.loginTime = formatNow();
+      state.history = [];
+      navigate("home");
+      showToast("账号密码登录成功");
+    }
+
+    // ---------- Navigation ----------
+    function navigate(route, params = {}) {
+      if (route !== state.route && ["home", "profile"].indexOf(route) === -1) {
+        state.history.push(state.route);
+      } else if (route === "home" || route === "profile") {
+        state.history = [];
+      }
+      state.route = route;
+      if (params.transportId) state.currentTransportId = params.transportId;
+      if (params.vehicleId !== undefined) state.editingVehicleId = params.vehicleId;
+      if (route === "unload") initUnloadDraft(state.currentTransportId);
+      render();
+    }
+    function goBack() {
+      const prev = state.history.pop() || "home";
+      state.route = prev;
+      render();
+    }
+
+    function initUnloadDraft(id) {
+      const t = state.transports.find(x => x.id === id);
+      if (!t) return;
+      state.unloadDraft = {
+        transportId: t.id,
+        plateNo: t.plateNo,
+        tareKg: t.tareKg,
+        netKg: t.netKg,
+        carrier: t.carrier,
+        buyerQuery: t.buyer || "",
+        contractId: t.contractId || "",
+        contractNo: t.contractNo || "",
+        unloadPoint: t.unloadPoint || "",
+        materialName: t.materialName || "",
+        receivingTime: t.receivingTime || formatNow(),
+        photos: [...(t.receivePhotos || [])]
+      };
+    }
+
+    // ---------- Render Router ----------
+    function render() {
+      const titleEl = document.getElementById("appTitle");
+      const backBtn = document.getElementById("backBtn");
+      const tabBar = document.getElementById("tabBar");
+      const content = document.getElementById("appContent");
+
+      if (!state.authenticated) {
+        titleEl.textContent = "登入 - 萧山资源化利用网页端";
+        backBtn.classList.add("hidden");
+        tabBar.classList.add("hidden");
+        content.innerHTML = `
+          <div class="card" style="margin-top:20px;padding:20px 16px">
+            <div style="text-align:center;margin-bottom:18px">
+              <div style="font-size:17px;font-weight:800;color:var(--primary)">萧山资源化利用网页端</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:4px">支持账号密码登录，或扫描 PC 网页端二维码免密进入</div>
+            </div>
+            <div class="field">
+              <label>用户名</label>
+              <input class="input" id="mLoginUser" value="xs_operator" placeholder="请输入用户名" />
+            </div>
+            <div class="field">
+              <label>密码</label>
+              <input class="input" id="mLoginPass" type="password" value="123456" placeholder="请输入密码" />
+            </div>
+            <button class="btn btn-primary btn-block" onclick="mobilePasswordLogin()">账 号 密 码 登 录</button>
+          </div>
+          <div class="card" style="text-align:center;background:#f8fafc">
+            <div style="font-size:12px;color:var(--sub);margin-bottom:10px">现场免输密码？可由 PC 端打开「手机扫码登录」后扫码</div>
+            <button class="btn btn-outline btn-sm" onclick="refreshQr();simulateScanLogin()">（演示）模拟扫描 PC 端二维码登录</button>
+          </div>`;
+        return;
+      }
+
+      const showTabs = state.route === "home" || state.route === "profile";
+      tabBar.classList.toggle("hidden", !showTabs);
+      backBtn.classList.toggle("hidden", showTabs);
+      document.getElementById("tabHome").classList.toggle("active", state.route === "home");
+      document.getElementById("tabProfile").classList.toggle("active", state.route === "profile");
+
+      if (state.route === "home") renderHome(titleEl, content);
+      else if (state.route === "profile") renderProfile(titleEl, content);
+      else if (state.route === "pending") renderPending(titleEl, content);
+      else if (state.route === "unload") renderUnload(titleEl, content);
+      else if (state.route === "done") renderDone(titleEl, content);
+      else if (state.route === "detail") renderDetail(titleEl, content);
+      else if (state.route === "vehicles") renderVehicles(titleEl, content);
+      else if (state.route === "vehicleForm") renderVehicleForm(titleEl, content);
+    }
+
+    function renderHome(titleEl, el) {
+      titleEl.textContent = "主页";
+      const pendingCount = state.transports.filter(t => !t.receivingTime).length;
+      const missingTareCount = state.transports.filter(t => t.tareKg === null).length;
+
+      el.innerHTML = `
+        <div class="banner">
+          <div>
+            <h2>${state.sessionInfo.projectName}</h2>
+            <p>地磅自动过磅已接入 · 手机浏览器免小程序</p>
+          </div>
+          <span class="pill-live">在线正常</span>
+        </div>
+
+        <div class="notice-bar">
+          <b>待作业提醒：</b>当前有 <b>${pendingCount}</b> 笔未收货运单（其中 <b>${missingTareCount}</b> 笔待补皮重）。车牌、重量与过磅照均由地磅自动回传。
+        </div>
+
+        <div class="grid-menu">
+          <div class="menu-tile" onclick="navigate('pending')">
+            ${pendingCount > 0 ? `<span class="badge-count">${pendingCount}</span>` : ""}
+            <div class="menu-icon" style="background:#e0f2fe;color:#0284c7">卸</div>
+            <div class="menu-title">卸货确认</div>
+            <div class="menu-desc">待收货 / 补选车牌 / 传凭证</div>
+          </div>
+
+          <div class="menu-tile" onclick="navigate('done')">
+            <div class="menu-icon" style="background:#fce7f3;color:#db2777">单</div>
+            <div class="menu-title">车运清单</div>
+            <div class="menu-desc">已收货台账 / 双凭证查验</div>
+          </div>
+
+          <div class="menu-tile" onclick="navigate('vehicles')">
+            <div class="menu-icon" style="background:#fef3c7;color:#d97706">车</div>
+            <div class="menu-title">车辆管理</div>
+            <div class="menu-desc">车辆皮重维护 / 启用停用</div>
+          </div>
+
+          <div class="menu-tile disabled">
+            <div class="menu-icon" style="background:#e2e8f0;color:#94a3b8">磅</div>
+            <div class="menu-title" style="text-decoration:line-through;color:#94a3b8">出货打卡</div>
+            <div class="menu-desc">已由地磅自动录入替代</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfile(titleEl, el) {
+      titleEl.textContent = "个人中心";
+      el.innerHTML = `
+        <div class="card">
+          <div class="row-head">
+            <span class="plate" style="font-size:16px">${state.sessionInfo.projectName}</span>
+            <span class="status-tag st-done">已授权</span>
+          </div>
+          <div class="meta-grid" style="margin-bottom:0">
+            <div class="meta-full">授权来源：<span class="strong">${state.sessionInfo.issuer}</span></div>
+            <div class="meta-full">登录时间：${state.sessionInfo.loginTime}</div>
+            <div class="meta-full">会话策略：${state.sessionInfo.expiresText}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;color:var(--sub);line-height:1.7">
+            提示：可将本页添加到手机主屏幕（PWA 快捷方式），日常打开如 App 一样流畅。若会话过期，重新扫描 PC 端二维码即可继续作业。
+          </div>
+        </div>
+        <button class="btn btn-danger-outline btn-block" onclick="logoutMobile()">退出登录</button>
+      `;
+    }
+
+    function renderPending(titleEl, el) {
+      titleEl.textContent = "待卸货列表";
+      const allPending = state.transports.filter(t => !t.receivingTime);
+      const list = allPending.filter(t => {
+        const st = getStatus(t);
+        if (state.pendingFilter === "pending" && st.code !== "pending") return false;
+        if (state.pendingFilter === "tare" && st.code !== "tare") return false;
+        if (state.pendingQuery.trim()) {
+          if (!t.plateNo) return false; // Spec: plate filter skips rows without a plate
+          return t.plateNo.toLowerCase().includes(state.pendingQuery.trim().toLowerCase());
+        }
+        return true;
+      });
+
+      const cAll = allPending.length;
+      const cPending = allPending.filter(t => t.tareKg !== null).length;
+      const cTare = allPending.filter(t => t.tareKg === null).length;
+
+      el.innerHTML = `
+        <input class="search-box" placeholder="🔍 请输入车牌号搜索" value="${state.pendingQuery}" oninput="state.pendingQuery=this.value;render()" />
+        <div class="filter-row">
+          <button class="chip ${state.pendingFilter==='all'?'active':''}" onclick="state.pendingFilter='all';render()">全部 (${cAll})</button>
+          <button class="chip ${state.pendingFilter==='pending'?'active':''}" onclick="state.pendingFilter='pending';render()">待收货 (${cPending})</button>
+          <button class="chip warn ${state.pendingFilter==='tare'?'active':''}" onclick="state.pendingFilter='tare';render()">待补皮重 (${cTare})</button>
+        </div>
+        ${list.length === 0 ? `<div class="card" style="text-align:center;color:var(--muted);padding:30px">暂无待卸货运单</div>` : list.map(t => {
+          const st = getStatus(t);
+          return `
+            <div class="card">
+              <div class="row-head">
+                <span class="plate">${t.plateNo || "—（未识别车牌）"}</span>
+                <span class="status-tag ${st.cls}">${st.text}</span>
+              </div>
+              <div class="meta-grid">
+                <div>运输人：<span class="strong">${t.carrier || "待匹配"}</span></div>
+                <div>毛重：<span class="strong">${kgToTonStr(t.grossKg)} 吨</span></div>
+                <div>皮重：${t.tareKg !== null ? kgToTonStr(t.tareKg) + " 吨" : "<span style='color:#b45309'>缺失</span>"}</div>
+                <div>净重：<span class="net">${t.netKg !== null ? kgToTonStr(t.netKg) + " 吨" : "待补选"}</span></div>
+                <div class="meta-full">过磅时间：${t.weighedAt}</div>
+              </div>
+              <div class="card-foot">
+                <div class="thumb"><img src="${t.weighPhotoUrl}" alt="地磅照" /></div>
+                <button class="btn ${st.code==='tare'?'btn-amber':'btn-primary'}" onclick="navigate('unload',{transportId:'${t.id}'})">
+                  ${st.code==='tare' ? '补车牌并卸货' : '去卸货登记'}
+                </button>
+              </div>
+            </div>`;
+        }).join("")}
+      `;
+    }
+
+    function renderUnload(titleEl, el) {
+      titleEl.textContent = "卸货登记";
+      const t = state.transports.find(x => x.id === state.currentTransportId);
+      const d = state.unloadDraft;
+      if (!t || !d) return;
+
+      const stText = d.tareKg === null ? "待补皮重" : "待收货";
+      const stCls = d.tareKg === null ? "st-tare" : "st-pending";
+      const matchingContracts = state.contracts.filter(c => c.buyer === d.buyerQuery);
+      const selectedContract = state.contracts.find(c => c.id === d.contractId);
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="row-head">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="plate">${d.plateNo || "—"}</span>
+              <button class="btn btn-outline btn-sm" onclick="openPlateModal()">${d.plateNo ? "更换车牌" : "补选车牌"}</button>
+            </div>
+            <span class="status-tag ${stCls}">${stText}</span>
+          </div>
+          <div class="meta-grid" style="margin-bottom:0">
+            <div>运输人：<span class="strong">${d.carrier || "—"}</span></div>
+            <div>毛重：<span class="strong">${kgToTonStr(t.grossKg)} 吨</span></div>
+            <div>皮重：${kgToTonStr(d.tareKg)} 吨</div>
+            <div>净重：<span class="net">${kgToTonStr(d.netKg)} 吨</span></div>
+            <div class="meta-full">过磅时间：${t.weighedAt}（地磅自动采集）</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label><span class="req">*</span>末端企业</label>
+            <input class="input" id="buyerInput" placeholder="输入关键字查询末端企业（如：绍兴）" value="${d.buyerQuery}"
+              onfocus="showBuyerDropdown()" oninput="state.unloadDraft.buyerQuery=this.value;showBuyerDropdown()" />
+            <div class="dropdown" id="buyerDropdown"></div>
+          </div>
+
+          <div class="field">
+            <label><span class="req">*</span>合同编号</label>
+            ${matchingContracts.length > 1 ? `
+              <select class="select" onchange="selectContractById(this.value)">
+                <option value="">请选择合同</option>
+                ${matchingContracts.map(c => `<option value="${c.id}" ${c.id===d.contractId?'selected':''}>${c.contractNo}（${c.address}）</option>`).join("")}
+              </select>
+            ` : `
+              <input class="input" readonly placeholder="选择末端企业后自动填入" value="${d.contractNo}" />
+            `}
+          </div>
+
+          <div class="field">
+            <label><span class="req">*</span>卸货地点</label>
+            <input class="input" readonly placeholder="选择合同后自动填入" value="${d.unloadPoint}" />
+          </div>
+
+          <div class="field">
+            <label><span class="req">*</span>产品名称</label>
+            ${selectedContract && selectedContract.materials.length > 1 ? `
+              <select class="select" onchange="state.unloadDraft.materialName=this.value">
+                ${selectedContract.materials.map(m => `<option value="${m.name}" ${m.name===d.materialName?'selected':''}>${m.name}</option>`).join("")}
+              </select>
+            ` : `
+              <input class="input" readonly placeholder="选择合同后自动填入" value="${d.materialName}" />
+            `}
+          </div>
+
+          <div class="field">
+            <label><span class="req">*</span>卸货时间</label>
+            <input class="input" value="${d.receivingTime}" oninput="state.unloadDraft.receivingTime=this.value" />
+          </div>
+
+          <div class="field" style="margin-bottom:4px">
+            <label><span class="req">*</span>卸货凭证</label>
+            <div class="photo-grid">
+              ${d.photos.map((url, idx) => `
+                <div class="photo-tile">
+                  <img src="${url}" alt="卸货凭证" />
+                  <span class="photo-ok">✓ 已上传</span>
+                  <button class="photo-del" onclick="removeDraftPhoto(${idx})">×</button>
+                </div>
+              `).join("")}
+              ${d.photos.length < 3 ? `
+                <div class="photo-tile" onclick="openPhotoSheet()">
+                  <span style="font-size:22px">📷</span>
+                  <span>拍照/相册</span>
+                </div>
+              ` : ""}
+            </div>
+            <div class="hint">最多上传 3 张，以卸料区照片为准；浏览器自动添加时间水印并压缩</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="submitUnload()">提交卸货登记</button>
+      `;
+    }
+
+    function showBuyerDropdown() {
+      const box = document.getElementById("buyerDropdown");
+      if (!box) return;
+      const q = (state.unloadDraft.buyerQuery || "").trim();
+      const map = new Map();
+      state.contracts.forEach(c => {
+        if (!q || c.buyer.includes(q)) {
+          map.set(c.buyer, (map.get(c.buyer) || 0) + 1);
+        }
+      });
+      if (map.size === 0) {
+        box.innerHTML = `<div class="drop-item" style="color:var(--muted)">未找到匹配企业</div>`;
+      } else {
+        box.innerHTML = Array.from(map.entries()).map(([buyer, cnt]) => `
+          <div class="drop-item" onclick="selectBuyer('${buyer.replace(/'/g, "\\'")}')">
+            <span>${buyer}</span>
+            <span class="drop-sub">${cnt}份合同</span>
+          </div>
+        `).join("");
+      }
+      box.classList.add("open");
+    }
+
+    function selectBuyer(buyer) {
+      const d = state.unloadDraft;
+      d.buyerQuery = buyer;
+      const list = state.contracts.filter(c => c.buyer === buyer);
+      if (list.length >= 1) {
+        selectContractById(list[0].id, false);
+      }
+      render();
+    }
+
+    function selectContractById(id, rerender = true) {
+      const c = state.contracts.find(x => x.id === id);
+      const d = state.unloadDraft;
+      if (!c) return;
+      d.contractId = c.id;
+      d.contractNo = c.contractNo;
+      d.unloadPoint = c.address;
+      d.materialName = c.materials[0]?.name || "";
+      if (rerender) render();
+    }
+
+    // Plate Replacement Modal (enabled vehicles only)
+    function openPlateModal() {
+      document.getElementById("plateSearchInput").value = "";
+      document.getElementById("plateModal").classList.add("open");
+      renderPlateOptions();
+    }
+    function closePlateModal() {
+      document.getElementById("plateModal").classList.remove("open");
+    }
+    function renderPlateOptions() {
+      const q = document.getElementById("plateSearchInput").value.trim().toLowerCase();
+      const enabled = state.vehicles.filter(v => v.enabled && (!q || v.plateNo.toLowerCase().includes(q)));
+      const box = document.getElementById("plateOptionsList");
+      box.innerHTML = enabled.length === 0
+        ? `<div style="text-align:center;color:var(--muted);padding:16px">未找到已启用车辆</div>`
+        : enabled.map(v => `
+          <div class="drop-item" onclick="applySelectedVehicle('${v.id}')">
+            <div>
+              <div style="font-weight:700">${v.plateNo}</div>
+              <div style="font-size:11px;color:var(--sub)">运输人：${v.carrier} · ${v.phone}</div>
+            </div>
+            <span class="drop-sub">皮重 ${kgToTonStr(v.tareKg)} 吨</span>
+          </div>
+        `).join("");
+    }
+    function applySelectedVehicle(vehicleId) {
+      const v = state.vehicles.find(x => x.id === vehicleId);
+      const t = state.transports.find(x => x.id === state.unloadDraft.transportId);
+      if (!v || !t) return;
+      state.unloadDraft.plateNo = v.plateNo;
+      state.unloadDraft.tareKg = v.tareKg;
+      state.unloadDraft.netKg = t.grossKg - v.tareKg;
+      state.unloadDraft.carrier = v.carrier;
+      closePlateModal();
+      render();
+      showToast(`已关联 ${v.plateNo}，净重自动更新为 ${kgToTonStr(state.unloadDraft.netKg)} 吨`);
+    }
+
+    // Photo Sheet + Real Canvas Compression & Watermark
+    function openPhotoSheet() { document.getElementById("photoSheet").classList.add("open"); }
+    function closePhotoSheet() { document.getElementById("photoSheet").classList.remove("open"); }
+    function triggerFileInput(camera) {
+      closePhotoSheet();
+      const input = document.getElementById(camera ? "hiddenCameraInput" : "hiddenAlbumInput");
+      input.value = "";
+      input.click();
+    }
+    function handleImageFile(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      showToast("压缩并添加时间水印中...");
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1200;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const barH = Math.max(36, Math.round(h * 0.08));
+          ctx.fillStyle = "rgba(0,0,0,0.55)";
+          ctx.fillRect(0, h - barH, w, barH);
+          ctx.fillStyle = "#fde047";
+          ctx.font = `bold ${Math.max(14, Math.round(barH * 0.5))}px monospace`;
+          ctx.fillText(`卸货凭证 ${formatNow()}`, 12, h - Math.round(barH * 0.32));
+          state.unloadDraft.photos.push(c.toDataURL("image/jpeg", 0.78));
+          render();
+          showToast("图片已压缩并添加时间水印");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function addSampleWatermarkPhoto() {
+      closePhotoSheet();
+      const d = state.unloadDraft;
+      d.photos.push(makeTruckDataUrl(`卸货凭证 · ${d.plateNo || "待补车牌"}`, "#14532d", formatNow()));
+      render();
+      showToast("已生成带时间水印的压缩卸货照");
+    }
+    function removeDraftPhoto(idx) {
+      state.unloadDraft.photos.splice(idx, 1);
+      render();
+    }
+
+    function submitUnload() {
+      const d = state.unloadDraft;
+      if (!d.plateNo || d.tareKg === null) return showToast("请先补选启用车辆车牌");
+      if (!d.contractId) return showToast("请选择末端企业及合同");
+      if (!d.receivingTime.trim()) return showToast("请填写卸货时间");
+      if (d.photos.length === 0) return showToast("请至少上传 1 张卸货凭证照片");
+
+      const t = state.transports.find(x => x.id === d.transportId);
+      Object.assign(t, {
+        plateNo: d.plateNo,
+        tareKg: d.tareKg,
+        netKg: d.netKg,
+        carrier: d.carrier,
+        contractId: d.contractId,
+        contractNo: d.contractNo,
+        buyer: d.buyerQuery,
+        materialName: d.materialName,
+        unloadPoint: d.unloadPoint,
+        receivingTime: d.receivingTime,
+        receivePhotos: [...d.photos]
+      });
+      showToast("卸货登记成功，已转入车运清单");
+      state.history = ["home"];
+      navigate("done");
+    }
+
+    function renderDone(titleEl, el) {
+      titleEl.textContent = "车运清单";
+      const list = state.transports.filter(t => {
+        if (!t.receivingTime) return false;
+        if (state.doneQuery.trim()) {
+          return (t.plateNo || "").toLowerCase().includes(state.doneQuery.trim().toLowerCase());
+        }
+        return true;
+      });
+      el.innerHTML = `
+        <input class="search-box" placeholder="🔍 请输入车牌号搜索" value="${state.doneQuery}" oninput="state.doneQuery=this.value;render()" />
+        ${list.length === 0 ? `<div class="card" style="text-align:center;color:var(--muted);padding:30px">暂无已收货记录</div>` : list.map(t => `
+          <div class="card" onclick="navigate('detail',{transportId:'${t.id}'})" style="cursor:pointer">
+            <div class="row-head">
+              <span class="plate">${t.plateNo}</span>
+              <span class="status-tag st-done">已收货</span>
+            </div>
+            <div class="meta-grid" style="margin-bottom:0">
+              <div>运输人：<span class="strong">${t.carrier}</span></div>
+              <div>净重：<span class="net">${kgToTonStr(t.netKg)} 吨</span></div>
+              <div>产品：<span class="strong">${t.materialName}</span></div>
+              <div>合同：${t.contractNo}</div>
+              <div class="meta-full">末端企业：${t.buyer}</div>
+              <div class="meta-full">过磅时间：${t.weighedAt}</div>
+              <div class="meta-full">卸货时间：${t.receivingTime}</div>
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderDetail(titleEl, el) {
+      titleEl.textContent = "清单详情";
+      const t = state.transports.find(x => x.id === state.currentTransportId);
+      if (!t) return;
+      const st = getStatus(t);
+      el.innerHTML = `
+        <div class="card">
+          <div class="row-head">
+            <span class="plate">${t.plateNo}</span>
+            <span class="status-tag ${st.cls}">${st.text}</span>
+          </div>
+          <div class="meta-grid" style="margin-bottom:0">
+            <div>运输人：<span class="strong">${t.carrier}</span></div>
+            <div>产品：<span class="strong">${t.materialName}</span></div>
+            <div>毛重：${kgToTonStr(t.grossKg)} 吨</div>
+            <div>皮重：${kgToTonStr(t.tareKg)} 吨</div>
+            <div class="meta-full">净重：<span class="net">${kgToTonStr(t.netKg)} 吨</span></div>
+            <div class="meta-full">末端企业：${t.buyer}</div>
+            <div class="meta-full">卸货地点：${t.unloadPoint}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">过磅时间（地磅自动采集）：${t.weighedAt}</div>
+          <img src="${t.weighPhotoUrl}" style="width:100%;border-radius:10px;border:1px solid var(--border);margin-bottom:14px" />
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">卸货时间（手机端上传）：${t.receivingTime}</div>
+          <div style="display:grid;gap:8px">
+            ${t.receivePhotos.map(u => `<img src="${u}" style="width:100%;border-radius:10px;border:1px solid var(--border)" />`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVehicles(titleEl, el) {
+      titleEl.textContent = "车辆管理";
+      let list = state.vehicles.filter(v => !state.vehicleQuery.trim() || v.plateNo.toLowerCase().includes(state.vehicleQuery.trim().toLowerCase()));
+      list = [...list].sort((a, b) => state.vehicleSort === "newest" ? b.createdAt.localeCompare(a.createdAt) : a.createdAt.localeCompare(b.createdAt));
+
+      el.innerHTML = `
+        <input class="search-box" placeholder="🔍 请输入车牌号搜索" value="${state.vehicleQuery}" oninput="state.vehicleQuery=this.value;render()" />
+        <div class="filter-row">
+          <button class="chip ${state.vehicleSort==='newest'?'active':''}" onclick="state.vehicleSort='newest';render()">最新录入 ↓</button>
+          <button class="chip ${state.vehicleSort==='oldest'?'active':''}" onclick="state.vehicleSort='oldest';render()">最早录入 ↑</button>
+        </div>
+        ${list.map(v => `
+          <div class="card" onclick="navigate('vehicleForm',{vehicleId:'${v.id}'})" style="cursor:pointer">
+            <div class="row-head">
+              <span class="plate">${v.plateNo}</span>
+              <span class="status-tag ${v.enabled?'st-done':'st-off'}">${v.enabled?'启用':'停用'}</span>
+            </div>
+            <div class="meta-grid" style="margin-bottom:0">
+              <div>皮重：<span class="strong">${kgToTonStr(v.tareKg)} 吨</span>（${v.tareKg} kg）</div>
+              <div>运输人：${v.carrier || "—"}</div>
+              <div>联系电话：${v.phone || "—"}</div>
+              <div>录入：${v.createdAt}</div>
+            </div>
+          </div>
+        `).join("")}
+        <div style="height:56px"></div>
+        <button class="fab" onclick="navigate('vehicleForm',{vehicleId:null})">+ 添加车辆</button>
+      `;
+    }
+
+    function renderVehicleForm(titleEl, el) {
+      const v = state.editingVehicleId ? state.vehicles.find(x => x.id === state.editingVehicleId) : null;
+      titleEl.textContent = v ? "编辑车牌号信息" : "添加车辆";
+      el.innerHTML = `
+        <div class="card">
+          <div class="field">
+            <label><span class="req">*</span>车牌号</label>
+            <input class="input" id="vfPlate" value="${v ? v.plateNo : ""}" placeholder="如：浙DQ4158" />
+          </div>
+          <div class="field">
+            <label><span class="req">*</span>皮重（kg，精确保存）</label>
+            <input class="input" id="vfTareKg" type="number" step="any" value="${v ? v.tareKg : ""}" placeholder="如：18500（自动换算为 18.5 吨）" />
+          </div>
+          <div class="field">
+            <label>运输人</label>
+            <input class="input" id="vfCarrier" value="${v ? v.carrier : ""}" placeholder="输入运输人姓名" />
+          </div>
+          <div class="field">
+            <label>联系电话</label>
+            <input class="input" id="vfPhone" value="${v ? v.phone : ""}" placeholder="输入手机号" />
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>启用状态</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;font-weight:500">
+              <input type="radio" name="vfEnabled" value="true" ${!v || v.enabled ? "checked" : ""} /> 启用
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500">
+              <input type="radio" name="vfEnabled" value="false" ${v && !v.enabled ? "checked" : ""} /> 停用
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveVehicle()">保存信息</button>
+        ${v ? `<button class="btn btn-danger-outline btn-block" onclick="deleteVehicle('${v.id}')">删除该记录</button>` : ""}
+      `;
+    }
+
+    function saveVehicle() {
+      const plateNo = document.getElementById("vfPlate").value.trim();
+      const tareKg = parseFloat(document.getElementById("vfTareKg").value);
+      const carrier = document.getElementById("vfCarrier").value.trim();
+      const phone = document.getElementById("vfPhone").value.trim();
+      const enabled = document.querySelector('input[name="vfEnabled"]:checked').value === "true";
+      if (!plateNo) return showToast("请填写车牌号");
+      if (isNaN(tareKg) || tareKg < 0) return showToast("请填写有效皮重（kg）");
+
+      if (state.editingVehicleId) {
+        const v = state.vehicles.find(x => x.id === state.editingVehicleId);
+        Object.assign(v, { plateNo, tareKg, carrier, phone, enabled });
+        showToast("车辆信息已更新（不影响既有运单皮重快照）");
+      } else {
+        state.vehicles.unshift({
+          id: "v" + Date.now(),
+          plateNo, tareKg, carrier, phone, enabled,
+          createdAt: formatNow().slice(0, 16)
+        });
+        showToast("已添加车辆");
+      }
+      goBack();
+    }
+
+    function deleteVehicle(id) {
+      state.vehicles = state.vehicles.filter(x => x.id !== id);
+      showToast("已删除车辆");
+      goBack();
+    }
+
+    render();
+  </script>
+</body>
+</html>
