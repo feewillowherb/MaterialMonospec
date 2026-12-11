@@ -3,9 +3,7 @@
 ## Purpose
 
 Keep Standard and SolidWaste desktop hosts on shared infrastructure without sharing executable source, and keep SolidWaste product writes outside the common weighing kernel.
-
 ## Requirements
-
 ### Requirement: Desktop hosts share infrastructure through a library
 
 Standard and SolidWaste SHALL consume common StartupService, MinimalWebHostService and PollingBackgroundService implementations from a shared library. Neither host SHALL compile-link or reference the other executable's internal source. The shared library MUST NOT reference a product executable or product implementation assembly.
@@ -44,8 +42,19 @@ SolidWaste four-field persistence and export implementation SHALL belong to the 
 #### Scenario: SolidWaste export reads authoritative fields
 
 - **WHEN** a SolidWaste waybill is exported or printed
-- **THEN** four product fields SHALL come from the extension data
+- **THEN** four product fields SHALL come from the extension data, with the site party display default applied to print and preview when Shipper is blank
 - **AND** the net-display flag SHALL come from the canonical ExtraProperties accessor
+
+#### Scenario: Ticket shows the site party when Shipper is blank
+
+- **WHEN** a SolidWaste waybill has a missing, empty, or whitespace-only Shipper and is previewed or printed
+- **THEN** the ticket SHALL display 东部资源化处置点 as the receiving unit for receipt and as the shipping unit for dispatch
+- **AND** the other party SHALL retain the supplier name
+
+#### Scenario: Ticket preserves a stored site party
+
+- **WHEN** a SolidWaste waybill with a nonblank Shipper is previewed or printed
+- **THEN** the site party SHALL show that stored value
 
 ### Requirement: Kernel and product writes are atomic
 
@@ -62,3 +71,11 @@ Creation, matching, unmatching, editing and deletion operations that modify both
 - **WHEN** Standard saves its weighing data
 - **THEN** the product-neutral extension integration SHALL perform no SolidWaste write
 - **AND** the kernel operation SHALL retain its existing behavior
+
+### Requirement: SolidWaste detail reads materialize extension data in the service
+The SolidWaste weighing detail service SHALL finish reading the extension inside an active unit of work and return the materialized fields to its caller.
+
+#### Scenario: Open and reload a saved weighing record
+- **WHEN** the caller opens a weighing record detail with existing product fields or reloads it after editing
+- **THEN** the service SHALL return the persisted extension fields without requiring an ambient unit of work from the caller
+
