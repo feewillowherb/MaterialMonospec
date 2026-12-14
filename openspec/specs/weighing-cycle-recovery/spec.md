@@ -3,9 +3,7 @@
 ## Purpose
 
 Separate old-cycle finalization from release of the current cycle. Recovery uses the original CycleId, RecordId, and sealed data, with a bounded number of automatic retries.
-
 ## Requirements
-
 ### Requirement: Release the current cycle independently of old record finalization
 
 The system SHALL seal and release a departed cycle independently of successful record finalization. Recovery SHALL use the original CycleId, RecordId and sealed data, never live data from a later vehicle.
@@ -24,7 +22,14 @@ The system SHALL seal and release a departed cycle independently of successful r
 
 ### Requirement: Persist and bound finalization recovery
 
-The system SHALL persist versioned recovery information in record ExtraProperties and SHALL perform no more than three automatic retries after the initial finalization failure. Retry delays SHALL be 5, 30 and 120 seconds. Recovery MUST NOT repeat record creation or consume the weighing operation queue slots.
+Only products that explicitly enable persistent finalization recovery SHALL persist versioned recovery information in record ExtraProperties and run background recovery. Enabled products SHALL perform no more than three automatic retries after the initial finalization failure, with delays of 5, 30 and 120 seconds. Recovery MUST NOT repeat record creation or consume weighing operation queue slots. Urban and Recycle SHALL retain recovery. SolidWaste and Standard SHALL leave it disabled.
+
+#### Scenario: Product leaves persistent recovery disabled
+
+- **WHEN** SolidWaste or Standard starts attended weighing or creates and finalizes a weighing record
+- **THEN** it MUST NOT start background recovery scans or write initial, completion or failure recovery state
+- **AND** cycle isolation and ordinary product finalization SHALL remain effective
+- **AND** existing recovery metadata SHALL be left intact
 
 #### Scenario: Retries are exhausted
 
@@ -34,9 +39,9 @@ The system SHALL persist versioned recovery information in record ExtraPropertie
 
 #### Scenario: Process restarts during recovery
 
-- **WHEN** the process restarts with a versioned unfinished recovery item
+- **WHEN** an enabled product restarts with a versioned unfinished recovery item
 - **THEN** it SHALL resume eligible work using the stored identity and remaining retry allowance
-- **AND** it MUST NOT reset the attempt count or infer a new cycle for historical records lacking the versioned data
+- **AND** it MUST NOT reset the attempt count or infer a new cycle for historical records lacking versioned data
 
 #### Scenario: Recovery repeats after a successful side effect
 
@@ -58,3 +63,4 @@ Missing photos or plate information SHALL NOT by itself block the weighing recor
 - **WHEN** local attachments exist and their upload fails under the existing failure policy
 - **THEN** the record SHALL remain Pending for retry
 - **AND** this change MUST NOT mark it Synced by ignoring that failure
+

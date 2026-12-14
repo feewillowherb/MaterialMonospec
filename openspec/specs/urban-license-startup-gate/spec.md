@@ -6,51 +6,21 @@
 ## Requirements
 ### Requirement: Startup blocks when authorization is invalid
 
-MaterialClient.Urban SHALL validate startup authorization via `TryExecuteStartupLicenseCheckAsync` in both Debug and Release builds before presenting the weighing main window. Authorization SHALL be considered valid only when startup JWT validation succeeds via `IStaticLicenseChecker` and yields a non-empty `ProId` in `LicenseCheckResult`, except that Debug builds MAY skip JWT `machineCode` claim mismatch while still requiring a valid RS256-signed, non-expired token with required claims. Invalid authorization MUST block the main window and normal services in Release; Debug follows the same gate except for the machineCode relaxation.
+MaterialClient.Urban 2.0 SHALL validate startup authorization via `TryExecuteStartupLicenseCheckAsync` in both Debug and Release builds before presenting the weighing main window. Authorization SHALL be considered valid only when startup JWT validation succeeds via `IStaticLicenseChecker`, yields a non-empty `ProId` in `LicenseCheckResult`, and carries `productCode = 5002` (tokens with `productCode = 5001` or missing `productCode` MUST be rejected), except that Debug builds MAY skip JWT `machineCode` claim mismatch while still requiring a valid RS256-signed, non-expired `5002` token with required claims. Invalid authorization MUST block the main window and normal services in Release; Debug follows the same gate except for the machineCode relaxation.
 
-Pipeline and local diagnostics SHALL prepare authorization data before startup using `Invoke-UrbanLicenseSeed` / `UpsertLicenseInfo` (writing `license.urban` and SQLite `LicenseInfo`), optionally selecting different `seeds/*.json` per project.
+#### Scenario: Legacy 5001 JWT is rejected by 2.0 client startup gate
 
-#### Scenario: Valid JWT with ProId allows startup
-
-- **WHEN** MaterialClient.Urban starts and startup JWT validation succeeds from `LatestJwtToken` or `license.urban`
-- **AND** `LicenseCheckResult.ProId` is a non-empty GUID
-- **THEN** SHALL write or update `LicenseInfo` as today
-- **AND** SHALL open `UrbanAttendedWeighingWindow` and continue the normal startup sequence
-
-#### Scenario: Missing license file and no LatestJwtToken blocks startup
-
-- **WHEN** MaterialClient.Urban starts
-- **AND** `LicenseInfo.LatestJwtToken` is null or empty
-- **AND** the configured license file (default `license.urban`) does not exist or is invalid
+- **WHEN** MaterialClient.Urban 2.0 starts with a locally cached JWT whose `productCode` is `5001` or omitted
 - **THEN** startup authorization SHALL be invalid
-- **AND** SHALL NOT open the weighing main window
-- **AND** SHALL show the unauthorized notice to the user
-- **AND** SHALL exit the application after the user confirms the notice
+- **AND** the client SHALL NOT open `UrbanAttendedWeighingWindow`
+- **AND** the client SHALL require online activation with a valid `5002` activation code
 
-#### Scenario: JWT validation failure blocks startup
+#### Scenario: Valid 5002 JWT allows startup and persists Slot and SiteName
 
-- **WHEN** MaterialClient.Urban starts
-- **AND** JWT signature validation fails, the token is expired, or `proId` is missing or invalid
-- **THEN** startup authorization SHALL be invalid
-- **AND** SHALL NOT write or update `LicenseInfo` from the invalid token
-- **AND** SHALL show the unauthorized notice and exit as above
-
-#### Scenario: Release machineCode mismatch blocks startup
-
-- **WHEN** a Release build starts with a JWT whose `machineCode` claim does not match the local machine code
-- **THEN** startup authorization SHALL be invalid
-
-#### Scenario: Debug machineCode mismatch is tolerated
-
-- **WHEN** a Debug build starts with an otherwise valid JWT whose `machineCode` claim does not match the local machine code
+- **WHEN** MaterialClient.Urban 2.0 starts with a valid `5002` JWT containing `proId`, `machineCode`, `slot`, and `siteName`
 - **THEN** startup authorization SHALL succeed
-- **AND** SHALL open `UrbanAttendedWeighingWindow`
-
-#### Scenario: Pipeline seeds license before probe
-
-- **WHEN** an Urban pipeline start script runs `Invoke-UrbanLicenseSeed` in Local mode before launching the app
-- **THEN** SHALL write `license.urban` and upsert `LicenseInfo` via `UpsertLicenseInfo`
-- **AND** MAY patch the seed JSON `machineCode` to the local machine before upsert
+- **AND** `LicenseInfo` SHALL persist `ProductCode = 5002`, `Slot`, and `SiteName`
+- **AND** `UrbanAttendedWeighingWindow` SHALL open normally
 
 ### Requirement: Unauthorized notice dialog
 

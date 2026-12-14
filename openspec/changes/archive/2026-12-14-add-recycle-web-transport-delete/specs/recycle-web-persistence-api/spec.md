@@ -28,6 +28,8 @@ The transport page SHALL show `WeighedAt` as 「过磅时间」, the stored `Tra
 - **WHEN** the user clicks 删除 on an eligible row
 - **THEN** a confirmation dialog appears before any delete request is sent
 
+## ADDED Requirements
+
 ### Requirement: Transport delete soft-removes unreceived rows
 
 The Recycle transport service SHALL expose delete for the bound SourceProId. Delete SHALL set the transport aggregate soft-deleted through the existing ABP audit delete path and SHALL remove the row from authenticated list results. Delete SHALL reject rows that already have `ReceivingTime`.

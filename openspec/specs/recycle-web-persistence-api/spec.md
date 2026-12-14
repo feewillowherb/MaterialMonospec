@@ -90,19 +90,31 @@ The contract page SHALL NOT offer a PDF picker, a list action that only shows a 
 
 ### Requirement: Transport list shows stored trip facts
 
-The transport page SHALL show `WeighedAt` as 「出货时间」, the weighing photo column as 「出货照片」, the weighing summary section as 「出货记录」, the stored `TransporterName` snapshot, and `UnloadPoint` as 「卸点」. `WeighedAt` SHALL use the same `Asia/Shanghai` display rule as vehicle creation time when its kind is UTC, and SHALL keep an unspecified clock time unchanged. Status SHALL be 「待补皮重」 when tare is missing, 「待收货」 when the row is weighed and `ReceivingTime` is empty, and 「已收货」 when `ReceivingTime` is present. The page SHALL NOT show the old phase filter, the transport batch-report button, or the selection column used only by that button.
+The transport page SHALL show `WeighedAt` as 「过磅时间」, the stored `TransporterName` snapshot, and `UnloadPoint` as 「卸点」. `WeighedAt` SHALL use the same `Asia/Shanghai` display rule as vehicle creation time when its kind is UTC, and SHALL keep an unspecified clock time unchanged. Status SHALL be 「待补皮重」 when tare is missing, 「待收货」 when the row is weighed and `ReceivingTime` is empty, and 「已收货」 when `ReceivingTime` is present. The page SHALL NOT show the old phase filter, the transport batch-report button, or the selection column used only by that button. For rows that are not 「已收货」, the page SHALL offer a 删除 action that asks for confirmation before calling the transport delete API.
 
 #### Scenario: Weighed row waiting for receipt
 
 - **WHEN** a transport row has a tare and no `ReceivingTime`
 - **THEN** the list status is 「待收货」
-- **AND** 出货时间 shows `WeighedAt`
+- **AND** 过磅时间 shows `WeighedAt`
 - **AND** 卸点 shows `UnloadPoint`
 
 #### Scenario: Transport batch report control is absent
 
 - **WHEN** an authenticated user opens 运输清单
 - **THEN** the page has no phase filter, no 批量上报 button, and no selection column
+
+#### Scenario: Delete is shown only before receipt
+
+- **WHEN** a transport row has no `ReceivingTime`
+- **THEN** the row shows 删除 alongside 收货
+- **WHEN** a transport row has `ReceivingTime`
+- **THEN** the row shows 查看 only and has no 删除 action
+
+#### Scenario: Delete asks for confirmation
+
+- **WHEN** the user clicks 删除 on an eligible row
+- **THEN** a confirmation dialog appears before any delete request is sent
 
 ### Requirement: Transport completion feedback uses the HTTP result
 
@@ -240,4 +252,100 @@ The receiving panel SHALL show the plate of the transport row. For a row that is
 - **WHEN** a user toggles the enable/disable switch on a vehicle row in `Vehicles.vue`
 - **THEN** the page SHALL send `PUT /api/vehicles/{id}` with the updated `isEnabled` value
 - **AND** the vehicle's enabled state SHALL persist
+
+### Requirement: Web 市平台上报结果回写
+
+Web SHALL 对已确认市平台契约的业务上报动作发送真实请求，持久化各单据的发送尝试，并仅在确认外部平台成功后标记为已上报。
+
+#### Scenario: 外部确认成功
+
+- **WHEN** 项目用户对符合要求的业务单据触发上报且外部平台明确确认成功
+- **THEN** 该单据状态和时间更新，尝试历史可查询
+
+#### Scenario: 失败或结果未知
+
+- **WHEN** 平台拒绝、超时或批量部分成功
+- **THEN** 逐单保留实际结果，失败或未知单据不标记成功
+
+### Requirement: Web 用持久标识补全运输单
+
+Web SHALL 将合同、合同明细及材料的持久标识提交给服务。服务 SHALL 校验明细属于所选合同、材料与明细一致，并从项目内可信资料生成快照。合同页面 SHALL 支持同一合同的多运输人保存和回读。
+
+#### Scenario: 补全后回读
+
+- **WHEN** 用户选择项目内有效合同明细和材料并保存
+- **THEN** 台账回读显示所选关联及其快照
+
+#### Scenario: 关联不一致
+
+- **WHEN** 提交其他项目的对象或其他合同的明细
+- **THEN** 请求被拒绝且原运输单保持原有数据
+
+#### Scenario: 合同多个运输人
+
+- **WHEN** 用户保存一份含多运输人的合同并重新打开
+- **THEN** 页面回读完整的运输人列表
+
+### Requirement: 收货修改过磅毛重
+
+收货页 SHALL 只允许修改过磅记录中的毛重。净重 SHALL 由毛重减皮重重算，页面 SHALL NOT 提供直接修改净重的输入。
+
+#### Scenario: 修改毛重
+
+- **WHEN** 用户在收货页修改毛重并保存
+- **THEN** 运输单毛重更新，净重按皮重重新计算
+
+#### Scenario: 净重只读
+
+- **WHEN** 用户打开尚未收货的收货页
+- **THEN** 净重只显示计算结果，没有可编辑输入
+
+#### Scenario: 已收货只查看
+
+- **WHEN** 运输单状态为已收货
+- **THEN** 列表操作是查看，打开后合同、毛重、收货时间和收货图片都不能修改，也没有保存
+
+### Requirement: 运输清单按时间和资料筛选
+
+运输清单 SHALL 提供过磅时间范围，打开时默认选中今天。清单 SHALL 同时按合同、公司、材料筛选。公司匹配该合同的生产方、购买方或运输方。
+
+#### Scenario: 默认今天
+
+- **WHEN** 用户打开运输清单
+- **THEN** 过磅时间范围是今天，列表只显示今天过磅的运输单
+
+#### Scenario: 按合同公司和材料筛选
+
+- **WHEN** 用户选择合同、公司或材料并搜索
+- **THEN** 列表只保留符合所选条件的运输单
+
+#### Scenario: 清空条件
+
+- **WHEN** 用户清空合同、公司、材料或过磅时间并搜索
+- **THEN** 被清空的条件不再参与筛选，列表仍然显示
+
+### Requirement: 合同材料写入使用合同材料类型
+
+合同保存 SHALL 通过 `RecycleContractMaterial` 写入每条合同材料。服务 SHALL NOT 引用已删除的合同明细类型。
+
+#### Scenario: 保存合同材料
+
+- **WHEN** 用户提交一份带材料标识的合同
+- **THEN** 服务用合同材料类型创建并保存这些材料行
+
+### Requirement: Transport delete soft-removes unreceived rows
+
+The Recycle transport service SHALL expose delete for the bound SourceProId. Delete SHALL set the transport aggregate soft-deleted through the existing ABP audit delete path and SHALL remove the row from authenticated list results. Delete SHALL reject rows that already have `ReceivingTime`.
+
+#### Scenario: Soft delete succeeds
+
+- **WHEN** `DELETE /api/transports/{id}` targets a row without `ReceivingTime` in the bound project
+- **THEN** the response is successful with no body
+- **AND** a subsequent list request does not return that id
+
+#### Scenario: Received row cannot be deleted
+
+- **WHEN** `DELETE /api/transports/{id}` targets a row with `ReceivingTime`
+- **THEN** the service rejects the delete
+- **AND** the row remains in the list
 
