@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-16
+effort:
+  tier: M
+  tokens_estimate: "15万-40万"
+  notes: "跨 MaterialClient 与 FdSoft.Material 两仓，含客户端计算分流、服务端同步兜底、企业端发料页面修复及 129 存量数据订正"
