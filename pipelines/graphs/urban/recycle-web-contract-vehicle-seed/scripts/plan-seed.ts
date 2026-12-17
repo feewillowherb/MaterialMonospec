@@ -262,6 +262,13 @@ function applyBody(seed: Seed, proId: string): string {
   const stamp = quote(seed.concurrencyStamp);
   const contractIds = guidList(seed.contracts.map((row) => row.id));
   const lines: string[] = [
+    "SET QUOTED_IDENTIFIER ON;",
+    "SET ANSI_NULLS ON;",
+    "SET ANSI_PADDING ON;",
+    "SET ANSI_WARNINGS ON;",
+    "SET ARITHABORT ON;",
+    "SET CONCAT_NULL_YIELDS_NULL ON;",
+    "SET NUMERIC_ROUNDABORT OFF;",
     "SET XACT_ABORT ON;",
     "SET NOCOUNT ON;",
     "BEGIN TRAN;",

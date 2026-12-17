@@ -1,6 +1,6 @@
 {
   "marker": "recycle-web-contract-vehicle-seed",
-  "concurrencyStamp": "seedrecyclewebcv0001",
+  "concurrencyStamp": "seedrecyclewebcv0010",
   "materials": [
     {
       "id": "50200000-0000-4000-8000-000000000021",
@@ -57,6 +57,182 @@
           "unitPrice": "0.02"
         }
       ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000013",
+      "contractNo": "fl-xnyh20251113001-20260101062001-0003",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101062001-0003",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000033",
+          "materialId": "50200000-0000-4000-8000-000000000021",
+          "materialName": "再生细骨料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "22570",
+          "unitPrice": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000014",
+      "contractNo": "fl-xnyh20251113001-20260101062341-0004",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101062341-0004",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000034",
+          "materialId": "50200000-0000-4000-8000-000000000022",
+          "materialName": "再生粉料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "21490",
+          "unitPrice": "0.02"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000015",
+      "contractNo": "fl-xnyh20251113001-20260101063618-0005",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101063618-0005",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000035",
+          "materialId": "50200000-0000-4000-8000-000000000021",
+          "materialName": "再生细骨料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "19830",
+          "unitPrice": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000016",
+      "contractNo": "fl-xnyh20251113001-20260101063816-0006",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101063816-0006",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000036",
+          "materialId": "50200000-0000-4000-8000-000000000022",
+          "materialName": "再生粉料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "19890",
+          "unitPrice": "0.02"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000017",
+      "contractNo": "fl-xnyh20251113001-20260101063853-0007",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101063853-0007",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000037",
+          "materialId": "50200000-0000-4000-8000-000000000021",
+          "materialName": "再生细骨料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "19890",
+          "unitPrice": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000018",
+      "contractNo": "fl-xnyh20251113001-20260101064121-0008",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101064121-0008",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000038",
+          "materialId": "50200000-0000-4000-8000-000000000022",
+          "materialName": "再生粉料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "22390",
+          "unitPrice": "0.02"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000019",
+      "contractNo": "fl-xnyh20251113001-20260101071038-0009",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101071038-0009",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-000000000039",
+          "materialId": "50200000-0000-4000-8000-000000000021",
+          "materialName": "再生细骨料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "20410",
+          "unitPrice": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "50200000-0000-4000-8000-00000000001a",
+      "contractNo": "fl-xnyh20251113001-20260101073409-0010",
+      "signDate": "2026-01-01",
+      "producerName": "",
+      "buyerName": "杭州临平腾满建筑材料商行（个体工商户）",
+      "shipAddress": "浙江省杭州市余杭区博园路13号",
+      "sourceDataNo": "fl-xnyh20251113001-20260101073409-0010",
+      "sourceFile": "pipelines/graphs/govsync/XNYH20251113001/sand-addbatch-submit/seeds/2026-01/source-run/2026-09-09T152356/json/2026-01-tengman.part000.json",
+      "transporters": [],
+      "details": [
+        {
+          "id": "50200000-0000-4000-8000-00000000003a",
+          "materialId": "50200000-0000-4000-8000-000000000022",
+          "materialName": "再生粉料",
+          "unit": "kg",
+          "usage": "",
+          "quantityKg": "19030",
+          "unitPrice": "0.02"
+        }
+      ]
     }
   ],
   "vehicles": [
@@ -77,6 +253,78 @@
       "tareWeightKg": "13420",
       "isEnabled": true,
       "sourceDataNo": "fl-xnyh20251113001-20260101061000-0002"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000043",
+      "plateNumber": "浙A35L91",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "14280",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101062001-0003"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000044",
+      "plateNumber": "皖F39828",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "13920",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101062341-0004"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000045",
+      "plateNumber": "浙A0U197",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "13570",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101063618-0005"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000046",
+      "plateNumber": "浙A6V319",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "13400",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101063816-0006"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000047",
+      "plateNumber": "浙A36529D",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "14210",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101063853-0007"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000048",
+      "plateNumber": "浙A09895F",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "14210",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101064121-0008"
+    },
+    {
+      "id": "50200000-0000-4000-8000-000000000049",
+      "plateNumber": "浙A38E58",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "13440",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101071038-0009"
+    },
+    {
+      "id": "50200000-0000-4000-8000-00000000004a",
+      "plateNumber": "浙A9Y873",
+      "transporterName": "",
+      "contactPhone": "",
+      "tareWeightKg": "14060",
+      "isEnabled": true,
+      "sourceDataNo": "fl-xnyh20251113001-20260101073409-0010"
     }
   ]
 }

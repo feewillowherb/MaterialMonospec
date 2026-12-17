@@ -31,13 +31,18 @@ if (-not (Test-Path -LiteralPath $sqlPath)) { throw 'sql-missing' }
 $remoteSql = '/tmp/recycle-web-contract-vehicle-seed.sql'
 docker cp $sqlPath "${container}:${remoteSql}" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'sql-copy-failed' }
-$bash = "SQLCMDPASSWORD=`"`$MSSQL_SA_PASSWORD`" /opt/mssql-tools18/bin/sqlcmd -b -C -S localhost -U sa -d $database -h -1 -W -f 65001 -i $remoteSql"
+$bash = "SQLCMDPASSWORD=`"`$MSSQL_SA_PASSWORD`" /opt/mssql-tools18/bin/sqlcmd -b -C -I -S localhost -U sa -d $database -h -1 -W -f 65001 -i $remoteSql"
 $output = docker exec $container bash -lc $bash | Out-String
 $code = $LASTEXITCODE
 docker exec -u root $container bash -lc "rm -f $remoteSql" | Out-Null
 if ($code -ne 0) {
-    $safe = @($output -split "`n" | Where-Object { $_ -match 'bound-5020-count|contract-conflict|vehicle-conflict|contract-update|vehicle-update' } | Select-Object -First 4)
+    $safe = @($output -split "`n" | Where-Object {
+        $_ -match 'bound-5020-count|contract-conflict|vehicle-conflict|contract-update|vehicle-update|material-id-conflict|Msg \d+|Error|THROW|Violation|duplicate|Cannot insert|conflict'
+    } | Select-Object -First 12)
     foreach ($line in $safe) { Write-Output $line.Trim() }
+    if ($safe.Count -eq 0) {
+        @($output -split "`n" | Where-Object { $_.Trim().Length -gt 0 } | Select-Object -First 8) | ForEach-Object { Write-Output $_.Trim() }
+    }
     throw 'sql-failed'
 }
 $keys = @('gov5020', 'contractMatch', 'contractConflict', 'vehicleMatch', 'vehicleConflict', 'detailCount', 'transporterCount')

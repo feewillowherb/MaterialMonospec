@@ -41,17 +41,17 @@ function Write-Report([string] $Result, [string] $Reason, [hashtable] $Counts) {
     $report = @"
 # recycle-web-contract-vehicle-seed $RunId
 
-模式：$($summary.mode)
-结果：$Result
-原因：$Reason
+mode: $($summary.mode)
+result: $Result
+reason: $Reason
 
-计划写入合同 $($script:Planned.contracts) 条、明细 $($script:Planned.details) 条、运输方 $($script:Planned.transporters) 条、车辆 $($script:Planned.vehicles) 条。
+planned: contracts=$($script:Planned.contracts) details=$($script:Planned.details) transporters=$($script:Planned.transporters) vehicles=$($script:Planned.vehicles)
 
-计数：
+counts:
 
 $countLines
 
-等待用户验收，尚未通过。
+awaiting user acceptance (P3).
 "@
     [System.IO.File]::WriteAllText((Join-Path $RunDir 'report.md'), $report.Trim() + "`n", [System.Text.UTF8Encoding]::new($false))
     $head = ''
@@ -160,10 +160,10 @@ foreach ($key in $required) {
     if (-not $counts.ContainsKey($key)) { throw "remote count missing: $key" }
 }
 $result = 'pass'
-$reason = '预览计数已返回，没有写入。'
+$reason = 'preview counts returned; database not written'
 if ([int]$counts['gov5020'] -ne 1 -or [int]$counts['contractConflict'] -ne 0 -or [int]$counts['vehicleConflict'] -ne 0) {
     $result = 'blocked'
-    $reason = '绑定的 5020 项目不是一条，或种子键已被其它行占用。'
+    $reason = 'bound 5020 row is not exactly one, or seed keys conflict with other rows'
 }
 elseif ($Apply) {
     $ok = [int]$counts['applied'] -eq 1 `
@@ -172,10 +172,10 @@ elseif ($Apply) {
         -and [int]$counts['detailCount'] -eq $script:Planned.details `
         -and [int]$counts['transporterCount'] -eq $script:Planned.transporters
     if ($ok) {
-        $reason = '种子合同和车辆已写入绑定项目。'
+        $reason = 'seed contracts and vehicles written to bound project'
     } else {
         $result = 'fail'
-        $reason = '写入后的行数与计划不一致。'
+        $reason = 'post-apply row counts do not match plan'
     }
 }
 Write-Report $result $reason $counts
@@ -183,7 +183,7 @@ Write-Output ("result=" + $result + " run=" + $RunId)
 if ($result -ne 'pass') { exit 2 }
 } catch {
     if (-not (Test-Path -LiteralPath (Join-Path $RunDir 'report.md'))) {
-        Write-Report 'fail' '远程执行没有返回完整计数。' @{}
+        Write-Report 'fail' 'remote did not return complete counts' @{}
     }
     throw
 }

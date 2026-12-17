@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-17
+effort:
+  size: S
+  token_range: 30k-80k
+  notes: "Admin sidebar Plan C refactor + productCode filtering for online log/OTA clients + route/cross-link alignment in UrbanManagement."
