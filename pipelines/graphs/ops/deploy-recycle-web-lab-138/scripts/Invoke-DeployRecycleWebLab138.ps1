@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Publish the Recycle Web image and, with -Apply, deploy only um-recycle to host 138.
@@ -174,6 +174,10 @@ if ($Mode -ne "verify") {
         if ($LASTEXITCODE -ne 0) { throw "publish $publishService failed: $LASTEXITCODE" }
     }
     Copy-Item -LiteralPath (Join-Path $urban "deploy\docker\Dockerfile") -Destination (Join-Path $stage "Dockerfile")
+    $entrypointPath = Join-Path $urban "deploy\docker\docker-entrypoint.sh"
+    if (Test-Path -LiteralPath $entrypointPath) {
+        Copy-Item -LiteralPath $entrypointPath -Destination (Join-Path $stage "docker-entrypoint.sh")
+    }
     $bundlePath = Join-Path $prepare "bundle.tgz"
     if (Test-Path -LiteralPath $bundlePath) { Remove-Item -LiteralPath $bundlePath -Force }
     # The Windows tar: a Git Bash shell earlier on PATH would resolve tar.exe to GNU tar, which reads "D:" as a remote host.
