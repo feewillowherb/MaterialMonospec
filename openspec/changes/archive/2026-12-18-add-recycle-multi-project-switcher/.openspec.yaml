@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-18
+effort:
+  size: M
+  token_range: 60k-150k
+  notes: "PublicApi ListUserProjects endpoint + UrbanManagement.Recycle dynamic multi-project session/context + PC top-right ProName switcher + Mobile H5 project switcher."
