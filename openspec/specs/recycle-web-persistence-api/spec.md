@@ -349,3 +349,17 @@ The Recycle transport service SHALL expose delete for the bound SourceProId. Del
 - **THEN** the service rejects the delete
 - **AND** the row remains in the list
 
+### Requirement: 合同查看详情、编辑与变更历史页面
+`UrbanManagement.Recycle` SHALL 提供合同详情查看、合同编辑及变更历史流水查询接口与页面。合同列表、详情及编辑页 SHALL 展示按事实金额汇总的累计货物重量（吨）与累计货物金额（元），以及每条产品明细的履约统计。编辑合同时合同编号只读；已被运输单引用的产品明细 SHALL 保留原 ID 且禁止删除或更换材料。
+
+#### Scenario: 查看合同详情与变更历史
+- **WHEN** 用户在合同列表点击查看或历史
+- **THEN** 页面展示合同基本信息、产品明细、累计货物重量与累计事实金额，或展示按版本倒序排列的变更历史流水
+
+### Requirement: 合同与车辆接入统一公司选择与沉淀
+`UrbanManagement.Recycle` SHALL 暴露 `GET /api/companies` 供合同页（生产方、购买方、运输方）与车辆页（所属运输方）检索选择或自由输入。车辆录入与编辑 SHALL 要求填写所属运输方，保留运输人姓名；重复车牌报错 SHALL 附带当前所属运输方信息。
+
+#### Scenario: 车辆归属运输方且车牌跨公司唯一
+- **WHEN** 用户录入已存在于其他运输公司的车牌
+- **THEN** 服务拒绝保存并返回包含当前所属运输方的重复提示
+

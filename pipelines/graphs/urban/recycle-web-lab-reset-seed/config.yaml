@@ -1,0 +1,36 @@
+id: recycle-web-lab-reset-seed
+created: "2026-12-22"
+graph:
+  product: urban
+  domain: urban
+  family: ingest
+  goal: recycle-web-lab-reset-seed
+  status: active
+environment: shared
+stopOnError: true
+secretsRef: ../../ops/deploy-urban-lab-138/secrets.local.yaml
+sockets:
+  start: recycle-lab-reset-idle
+  end: recycle-lab-reset-visible
+cook: in-place
+
+target:
+  hostFingerprint: "138"
+  database: UrbanManagement
+  sqlContainer: urbanmanagement-mssql-1
+  composeService: um-recycle
+  boundEnv: RecyclePersistence__BoundSourceProId
+  sourceProId: "08dedbe1-6f19-61a6-1999-0d2e38041c54"
+  productCode: 5020
+
+scenario:
+  dryRun: true
+
+humanGates:
+  - missing-secrets
+  - shared-environment
+  - apply-write
+  - acceptance
+failurePolicy:
+  retries: 0
+  stopOnError: true

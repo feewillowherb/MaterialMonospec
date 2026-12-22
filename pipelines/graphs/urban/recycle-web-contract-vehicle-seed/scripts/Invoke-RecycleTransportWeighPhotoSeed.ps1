@@ -4,7 +4,9 @@
 [CmdletBinding()]
 param(
     [switch] $Apply,
-    [string] $CreatedOn = '2026-12-17'
+    [string] $CreatedOn = '2026-12-17',
+    [ValidateSet('Weighing', 'ReceivingProof')]
+    [string] $Purpose = 'Weighing'
 )
 
 Set-StrictMode -Version 2.0
@@ -45,6 +47,8 @@ $portText = Read-YamlScalar $secretText 'port'
 $port = 22
 if (-not [string]::IsNullOrWhiteSpace($portText)) { $port = [int]$portText }
 
+$purposeCode = if ($Purpose -eq 'ReceivingProof') { 3 } else { 4 }
+$receivedFilter = if ($Purpose -eq 'ReceivingProof') { ' AND t.ReceivingTime IS NOT NULL' } else { '' }
 $nextDay = ([datetime]::ParseExact($CreatedOn, 'yyyy-MM-dd', $null)).AddDays(1).ToString('yyyy-MM-dd')
 $listSql = @"
 SET NOCOUNT ON;
@@ -52,10 +56,10 @@ SELECT CONVERT(varchar(36), t.Id) AS Id,
        ISNULL(t.PlateNumber,'') AS Plate,
        CONVERT(varchar(19), t.CreationTime, 120) AS Created,
        ISNULL((SELECT COUNT_BIG(*) FROM dbo.RecycleAttachments a
-               WHERE a.ProId=t.ProId AND a.IsDeleted=0 AND a.BusinessType=4 AND a.Purpose=4 AND a.BusinessId=t.Id),0) AS WeighCnt
+               WHERE a.ProId=t.ProId AND a.IsDeleted=0 AND a.BusinessType=4 AND a.Purpose=$purposeCode AND a.BusinessId=t.Id),0) AS WeighCnt
 FROM dbo.RecycleTransportRecords t
 WHERE t.ProId='$SourceProId' AND t.IsDeleted=0
-  AND t.CreationTime >= '$CreatedOn' AND t.CreationTime < '$nextDay'
+  AND t.CreationTime >= '$CreatedOn' AND t.CreationTime < '$nextDay'$receivedFilter
 ORDER BY t.CreationTime, t.PlateNumber;
 "@
 [IO.File]::WriteAllText((Join-Path $PrepareDir 'list-transports.sql'), $listSql, [Text.UTF8Encoding]::new($false))
@@ -128,11 +132,19 @@ foreach ($line in [IO.File]::ReadLines($manifestPath)) {
         if ($fallback.Count -lt 80) { $fallback.Add([string]$row.photoPath) }
     }
 }
+if ($fallback.Count -eq 0) {
+    $cachedPhotos = Join-Path $GraphRoot 'runs\weigh-photo-2026-12-17T140428\photos'
+    if (Test-Path -LiteralPath $cachedPhotos) {
+        foreach ($f in (Get-ChildItem -LiteralPath $cachedPhotos -File -Filter '*.jpg')) {
+            $fallback.Add($f.FullName)
+        }
+    }
+}
 if ($fallback.Count -eq 0) { throw 'no readable photos in XNYH photo-manifest' }
 
 $proN = GuidN $SourceProId
 $planItems = @()
-$rng = [Random]::new(20261217)
+$rng = if ($Purpose -eq 'ReceivingProof') { [Random]::new(20261222) } else { [Random]::new(20261217) }
 foreach ($row in $transportRows) {
     if ($row.WeighCnt -gt 0) {
         $planItems += [ordered]@{
@@ -202,7 +214,7 @@ foreach ($item in $toWrite) {
     $sqlLines.Add(@"
 IF NOT EXISTS (
   SELECT 1 FROM dbo.RecycleAttachments
-  WHERE ProId='$SourceProId' AND IsDeleted=0 AND BusinessType=4 AND Purpose=4 AND BusinessId='$($item.transportId)')
+  WHERE ProId='$SourceProId' AND IsDeleted=0 AND BusinessType=4 AND Purpose=$purposeCode AND BusinessId='$($item.transportId)')
 AND EXISTS (
   SELECT 1 FROM dbo.RecycleTransportRecords
   WHERE Id='$($item.transportId)' AND ProId='$SourceProId' AND IsDeleted=0)
@@ -212,19 +224,19 @@ BEGIN
     ExtraProperties, ConcurrencyStamp, CreationTime, CreatorId, LastModificationTime, LastModifierId,
     IsDeleted, DeleterId, DeletionTime)
   VALUES (
-    '$($item.attachmentId)', '$SourceProId', 4, '$($item.transportId)', 4, N'$sk', N'$fn', N'image/jpeg', $($item.size),
+    '$($item.attachmentId)', '$SourceProId', 4, '$($item.transportId)', $purposeCode, N'$sk', N'$fn', N'image/jpeg', $($item.size),
     N'{}', N'$stamp', SYSUTCDATETIME(), NULL, NULL, NULL, 0, NULL, NULL);
 END
 "@.Trim())
 }
 $sqlLines.Add(@"
-SELECT CONCAT('targetTransports=', COUNT_BIG(*)) FROM dbo.RecycleTransportRecords
- WHERE ProId='$SourceProId' AND IsDeleted=0 AND CreationTime >= '$CreatedOn' AND CreationTime < '$nextDay';
+SELECT CONCAT('targetTransports=', COUNT_BIG(*)) FROM dbo.RecycleTransportRecords t
+ WHERE t.ProId='$SourceProId' AND t.IsDeleted=0 AND t.CreationTime >= '$CreatedOn' AND t.CreationTime < '$nextDay'$receivedFilter;
 SELECT CONCAT('weighOnTarget=', COUNT_BIG(*)) FROM dbo.RecycleAttachments a
- WHERE a.ProId='$SourceProId' AND a.IsDeleted=0 AND a.BusinessType=4 AND a.Purpose=4
+ WHERE a.ProId='$SourceProId' AND a.IsDeleted=0 AND a.BusinessType=4 AND a.Purpose=$purposeCode
    AND a.BusinessId IN (
-     SELECT Id FROM dbo.RecycleTransportRecords
-     WHERE ProId='$SourceProId' AND IsDeleted=0 AND CreationTime >= '$CreatedOn' AND CreationTime < '$nextDay');
+     SELECT t.Id FROM dbo.RecycleTransportRecords t
+     WHERE t.ProId='$SourceProId' AND t.IsDeleted=0 AND t.CreationTime >= '$CreatedOn' AND t.CreationTime < '$nextDay'$receivedFilter);
 COMMIT;
 "@.Trim())
 [IO.File]::WriteAllText((Join-Path $PrepareDir 'seed.apply.sql'), ($sqlLines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
