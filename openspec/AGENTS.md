@@ -7,7 +7,7 @@
 ## Policy
 
 - 创建、实施或归档 change 前，阅读 [`../traits/icd-trait.md`](../traits/icd-trait.md) 与 [`../traits/ced-trait.md`](../traits/ced-trait.md)。
-- 分支、squash 与归档同步遵循 [`../traits/openspec-git-workflow.md`](../traits/openspec-git-workflow.md)。
+- 分支、squash 与归档同步遵循 [`../traits/openspec-git-workflow.md`](../traits/openspec-git-workflow.md)；本项目全局默认在 OpenSpec change 实现且自测/构建通过后，自动执行 `openspec archive`（同步 specs）并将各改动仓 squash merge 到 `main`（`origin/HEAD`）并推送，除非用户显式要求暂缓。
 - Capability 是否交付按 ICD 与对应 Evidence 判断。
 - 实现受阻时的外壳以 [`../traits/strategic-fallback-trait.md`](../traits/strategic-fallback-trait.md) 为准。不在本文件再写一套 Pattern。
 - 可复用结论可以链到 `docs/`。DOCS 不是 Epic 状态库。

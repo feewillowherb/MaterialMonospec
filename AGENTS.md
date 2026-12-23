@@ -413,8 +413,8 @@ powershell -ExecutionPolicy Bypass -File scripts/validate-agents-implementation.
 - 未声明 initiative 时用 **Mode A**（change 同名分支自 trunk 切出，squash 回 trunk）；Mode B 须在 `proposal.md` / `tasks.md` 写明 `dev-<initiative>`。
 - Apply **首次改该仓代码前**切到与 change 同名的分支；无实际改动的仓不建分支。
 - 合入目标分支 **MUST squash 单提交**；禁止 `--no-ff` merge；禁止在 trunk / `dev-*` 上直接堆功能 commit。
-- Archive **默认** sync delta → `openspec/specs/`，不要询问；合入后跑 merge-check 并切回 trunk（Mode B promote 后必须回 trunk）。
-- 本仓主干以 `origin/HEAD` 为准（monospec 多为 `main`，多数子仓多为 `master`）。
+- **项目全局默认自动收尾（Mode A）**：OpenSpec change 完成实现并通过编译与测试后（无阻塞、未触发 `strategic-fallback`、且用户未明确要求暂缓时），**自动执行 `openspec archive`（默认 sync delta → `openspec/specs/`，不询问）并将各改动仓的 change 分支 squash merge 到 `main`（或该仓 `origin/HEAD` 主干）并推送**，随后清理本地 change 分支并切回主干；提交时仅暂存本次 change 相关文件，严禁误带入工作区无关脏文件。
+- 本仓主干以 `origin/HEAD` 为准（monospec 与 UrbanManagement 为 `main`，部分旧子仓可能为 `master`）。
 
 完整规则、模式图与检查清单见 `traits/openspec-git-workflow.md`。
 
@@ -445,7 +445,7 @@ powershell -ExecutionPolicy Bypass -File scripts/validate-agents-implementation.
 - CED 状态为 PENDING。只在已授权 Epic 内显式 STOP / Defer，不授权 commit 或覆盖 `strategic-fallback`。
 - Pipeline cook 用 P0–P3。Agent 不得把 cook 结果自评为产品通过。
 - Pipeline / DOCS 结论要进入产品行为时，须有 Human `APPROVED`。该决定不授权 commit 或 push。
-- 不引入自动 commit。仅用户明确要求时 commit。
+- 非 OpenSpec 调研/验收场景不引入自动 commit（仅用户明确要求时 commit）；OpenSpec change 落地完成且验证通过后的自动 archive + squash merge 遵循上文 `openspec-git-workflow` 项目全局默认设置。
 
 ## OpenSpec 与技术债务
 

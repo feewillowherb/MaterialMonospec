@@ -37,6 +37,7 @@ Trait: OpenSpec Propose / Apply / Archive，以及跨仓（含 monospec）建分
 | MUST 有 change | 跨仓或改集成契约时先建 change；例外同编排仓 `AGENTS.md`（单仓小修、纯文档、非破坏依赖升级） |
 | 命名 | `add-*` / `update-*` / `refactor-*` / `fix-*` |
 | Archive | 目录 `openspec/changes/archive/YYYY-MM-DD-<change-id>`；**默认** sync delta → `openspec/specs/`（`archive.sync_specs: always`），**不要询问**；仅用户明确「不同步」时跳过 |
+| 自动收尾（全局默认） | Mode A 下，当 change 实现完成且测试/构建全部通过时，**默认自动执行** `openspec archive` 与各改动仓 **squash merge into `main`（`origin/HEAD`）并推送**，无需二次询问；仅暂存本次 change 相关文件，禁止误提交工作区无关修改；若构建/测试失败、受阻或用户显式声明「先不归档 / 先不合入」则停止汇报 |
 
 ### 同名分支
 
@@ -72,9 +73,8 @@ trunk ──●────────────────●──▶
 ```
 
 1. 各涉及仓：自 trunk 创建并切换 `change-id`
-2. 实施 → 自测 →（monospec）勾选 tasks
-3. 各仓：squash `change-id` → trunk 并推送
-4. Archive（若尚未归档）→ merge-check → 切回 trunk
+2. 实施 → 自测（构建 + 单元测试通过）→（monospec）勾选 tasks
+3. **自动收尾（默认不询问）**：各改动子仓 squash `change-id` → trunk（`main` / `origin/HEAD`）并推送 → 主仓执行 `openspec archive <change-id> --yes`（sync specs）并 squash 合入主干且推送 → merge-check → 切回 trunk 并删本地 change 分支
 
 ## Mode B — Initiative baseline
 

@@ -1,20 +1,6 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+context: |
+  Project global workflow policy (MaterialMonospec):
+  - After implementing an OpenSpec change and passing build/tests (Mode A, unless blocked or explicitly paused by user), automatically run `openspec archive <change-id> --yes` (sync delta specs to `openspec/specs/`) and squash merge each modified repository's change branch into `main` (or `origin/HEAD`), push to `origin`, delete the local change branch, and return to trunk.
+  - Stage only files belonging to the current change; never commit unrelated dirty workspace files.
