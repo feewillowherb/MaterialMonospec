@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-22
+effort:
+  tier: M
+  tokens_estimate: "15万-40万"
+  notes: "UrbanManagement 单仓跨模块改造（Recycle Core 实体/迁移/服务 + Recycle BFF + Vue PC/H5 多页聚合）"
