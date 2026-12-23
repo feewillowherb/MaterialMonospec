@@ -5,12 +5,18 @@ TBD - created by archiving change add-recycle-buyer-binding-and-contract-batchin
 ## Requirements
 ### Requirement: 购买方信息管理与运输方反向唯一绑定
 
-系统 SHALL 在 `RecycleCompany` 上提供逻辑列 `BuyerCompanyId`（仅用于 `Role = Transporter`），支持 1 家购买方绑定多个运输方，且同一项目内每个运输方最多只能绑定 1 家购买方。系统 SHALL 提供「购买方管理」页面（`/buyers`）聚合维护 `购买方 → 运输方 → 车辆` 三层资料。
+系统 SHALL 在 `RecycleCompany` 上提供逻辑列 `BuyerCompanyId`（仅用于 `Role = Transporter`），支持 1 家购买方绑定多个运输方，且同一项目内每个运输方最多只能绑定 1 家购买方。系统 SHALL 提供「购买方管理」页面（`/buyers`），采用服务端分页的购买方主表与右侧运力宽抽屉（内嵌运输方分页列表与当前运输方车辆分页表）聚合维护 `购买方 → 运输方 → 车辆` 三层资料。
 
-#### Scenario: 在购买方下直接新建运输方并自动绑定
-- **WHEN** 运营在购买方管理页选中购买方 A 并输入不存在的运输方名称提交绑定
-- **THEN** 系统 SHALL 在当前项目创建 `Role = Transporter` 的运输方并立即将 `BuyerCompanyId` 设为购买方 A
-- **AND** 该购买方下可直接行内连续录入归属该运输方的车牌（车牌自动去空格转大写）
+#### Scenario: 购买方主表按需分页并支持多条件筛选与车牌反查
+- **WHEN** 运营访问购买方管理页并设置页码、每页条数、合同状态、运力状态或输入关键词（购买方名称、地址、合同号、运输方名称或车牌号）
+- **THEN** 系统 SHALL 仅返回当前页购买方摘要（含合同信息、运输方数、车辆数与最多 2 家运输方名称预览）及总数
+- **AND** 系统 SHALL 同步返回项目内未绑定运输方总数用于顶部入口提示
+- **AND** 当关键词命中某购买方下运输方或车辆车牌时，打开该购买方运力抽屉 SHALL 自动定位至命中的运输方
+
+#### Scenario: 在运力宽抽屉内直接新建运输方并自动绑定且分页管理车辆
+- **WHEN** 运营在购买方主表点击某购买方的「管理运力」打开宽抽屉，并在顶部绑定栏输入不存在的运输方名称提交
+- **THEN** 系统 SHALL 在当前项目创建 `Role = Transporter` 的运输方并立即将 `BuyerCompanyId` 设为该购买方
+- **AND** 宽抽屉左栏 SHALL 分页并支持按名称/车牌筛选该购买方下的运输方，右栏 SHALL 按选中运输方分页展示其车辆并支持行内连续录入车牌（车牌自动去空格转大写）
 
 #### Scenario: 阻止重复绑定已被其他购买方占用的运输方
 - **WHEN** 运输方 T 已绑定购买方 A，运营以普通绑定模式将其绑定到购买方 B
@@ -18,10 +24,10 @@ TBD - created by archiving change add-recycle-buyer-binding-and-contract-batchin
 - **WHEN** 运营明确执行「改绑」将运输方 T 调整至购买方 B
 - **THEN** 系统 SHALL 更新运输方 T 的 `BuyerCompanyId` 为购买方 B，且不修改历史已生成的运单归属
 
-#### Scenario: 未绑定运输方可见且支持一键归户
+#### Scenario: 未绑定运输方通过顶部入口在抽屉中分页查看并一键归户
 - **WHEN** 当前项目存在 `BuyerCompanyId` 为空的运输方
-- **THEN** 购买方管理页左侧 SHALL 展示「未绑定运输方」分组及数量提示
-- **AND** 运营可在购买方管理页或车辆管理页将其直接分配给目标购买方
+- **THEN** 购买方管理页顶部 SHALL 展示「未绑定运输方」入口及数量提示
+- **AND** 运营点击该入口 SHALL 在宽抽屉中分页查看未绑定运输方及其车辆，并可直接将其分配给任意目标购买方
 
 ### Requirement: 购买方与合同 1:1 唯一且合同自动列出绑定运输方
 
